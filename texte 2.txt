@@ -1,0 +1,3831 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Dragon Kingdom : Cycles de Pyrrhia</title>
+  <style>
+    /* =========================================================================
+       VARIABLES & CADRE 100dvh SANS DÉFILEMENT (MOBILE & PC)
+       ========================================================================= */
+    :root {
+      --bg-deep: #070c18;
+      --bg-panel: rgba(17, 24, 39, 0.92);
+      --bg-card: rgba(31, 41, 55, 0.95);
+      --border-soft: rgba(148, 163, 184, 0.25);
+      --border-gold: rgba(251, 191, 36, 0.75);
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --gold: #fbbf24;
+      --amber: #d97706;
+      --cyan: #38bdf8;
+      --green: #4ade80;
+      --red: #f87171;
+      --violet: #c084fc;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.13), transparent 45%),
+        radial-gradient(circle at 82% 22%, rgba(251, 191, 36, 0.14), transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(192, 132, 252, 0.12), transparent 52%),
+        var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      touch-action: manipulation;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding:
+        calc(10px + var(--safe-top))
+        calc(12px + var(--safe-right))
+        calc(10px + var(--safe-bottom))
+        calc(12px + var(--safe-left));
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* =========================================================================
+       BARRES & BOUTONS COMMUNS
+       ========================================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .credits-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(217, 119, 6, 0.16));
+      border: 1.5px solid var(--border-gold);
+      font-weight: 800;
+      font-size: clamp(0.82rem, 1.9vw, 0.98rem);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: clamp(0.78rem, 1.9vw, 0.94rem);
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-voie {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(37, 99, 235, 0.22));
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #e0f2fe;
+    }
+
+    .btn-coffre {
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.28), rgba(219, 39, 119, 0.2));
+      border-color: rgba(192, 132, 252, 0.72);
+      color: #f3e8ff;
+    }
+
+    .btn-reset {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(185, 28, 28, 0.16));
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    .btn-dragon {
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.24), rgba(22, 163, 74, 0.18));
+      border-color: rgba(74, 222, 128, 0.65);
+      color: #dcfce7;
+      min-height: 48px;
+      padding: 11px 20px;
+      font-size: clamp(0.9rem, 2.2vw, 1.06rem);
+    }
+
+    .btn-jouer {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border: 2px solid #fffbeb;
+      color: #090d16;
+      min-height: 50px;
+      padding: 11px 26px;
+      font-size: clamp(0.98rem, 2.5vw, 1.18rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 6px 0 #92400e, 0 10px 22px rgba(217, 119, 6, 0.35);
+    }
+
+    .btn-jouer:active:not(:disabled) {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    /* =========================================================================
+       1. ÉCRAN D'ACCUEIL ('accueil') — DANS 100dvh
+       ========================================================================= */
+    .home-main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .home-side-left, .home-side-right {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .home-side-left {
+      align-items: flex-start;
+    }
+
+    .home-side-right {
+      align-items: flex-end;
+    }
+
+    .general-elo-banner {
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.2), rgba(56, 189, 248, 0.16));
+      border: 1.5px solid rgba(192, 132, 252, 0.65);
+      border-radius: 14px;
+      padding: 7px 12px;
+      max-width: 264px;
+      width: 100%;
+    }
+
+    .general-elo-title {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #e9d5ff;
+      font-weight: 800;
+    }
+
+    .general-elo-val {
+      font-size: clamp(0.8rem, 1.85vw, 0.95rem);
+      font-weight: 900;
+      color: #fef08a;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .info-chip {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 8px 12px;
+      max-width: 264px;
+      width: 100%;
+    }
+
+    .info-chip-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .info-chip-val {
+      font-size: clamp(0.8rem, 1.85vw, 0.95rem);
+      font-weight: 800;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .home-center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.02rem, 2.5vw, 1.42rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-align: center;
+      background: linear-gradient(90deg, #fde68a, #38bdf8, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .portrait-ring {
+      position: relative;
+      width: clamp(144px, 26dvh, 216px);
+      height: clamp(144px, 26dvh, 216px);
+      border-radius: 50%;
+      padding: 5px;
+      background: conic-gradient(from 0deg, #fbbf24, #38bdf8, #c084fc, #4ade80, #fbbf24);
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .portrait-ring canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, #1e293b, #090d1a 78%);
+      display: block;
+    }
+
+    .hero-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hero-name {
+      font-size: clamp(1.12rem, 2.7vw, 1.48rem);
+      font-weight: 900;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(30, 41, 59, 0.92);
+      white-space: nowrap;
+    }
+
+    .home-bottom-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .quick-switch-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding: 2px 4px;
+      scrollbar-width: none;
+    }
+
+    .quick-switch-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mini-dragon-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background: rgba(17, 24, 39, 0.88);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-dragon-btn.equipped {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde68a;
+    }
+
+    @media (max-width: 680px) {
+      .home-main {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        justify-items: center;
+        gap: 6px;
+      }
+
+      .home-side-left, .home-side-right {
+        flex-direction: row;
+        justify-content: center;
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .info-chip, .general-elo-banner {
+        max-width: 48%;
+        padding: 6px 10px;
+      }
+
+      .portrait-ring {
+        width: clamp(118px, 20dvh, 162px);
+        height: clamp(118px, 20dvh, 162px);
+      }
+    }
+
+    /* =========================================================================
+       2. VUE D'ENSEMBLE DES 15 DRAGONS ('dragons') — FIXE 100dvh SANS SCROLL
+       ========================================================================= */
+    .dragons-grid-15 {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 760px) {
+      .dragons-grid-15 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+      }
+    }
+
+    .dragon-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      min-height: 0;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .dragon-tile:hover {
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .dragon-tile:active {
+      transform: scale(0.98);
+    }
+
+    .dragon-tile.equipped {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+    }
+
+    .dragon-tile.locked {
+      opacity: 0.68;
+      background: rgba(17, 24, 39, 0.72);
+      border-style: dashed;
+    }
+
+    .tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tile-name {
+      font-size: clamp(0.74rem, 1.55vw, 0.92rem);
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-elo {
+      font-size: clamp(0.68rem, 1.3vw, 0.8rem);
+      font-weight: 800;
+      color: #fde047;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .tile-mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: clamp(0.64rem, 1.25vw, 0.76rem);
+    }
+
+    .tile-rank {
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .tile-status {
+      font-weight: 800;
+      font-size: 0.66rem;
+      white-space: nowrap;
+    }
+
+    .tile-power {
+      font-size: clamp(0.62rem, 1.2vw, 0.74rem);
+      color: #d1d5db;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       3. VOIE DES DRAGONS ('voie') & BOÎTE DE VICTOIRE ('coffre')
+       ========================================================================= */
+    .panel-scroll-box {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      margin: 8px 0;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tier-block {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .tier-title {
+      margin: 0 0 10px 0;
+      font-size: clamp(0.92rem, 2.2vw, 1.1rem);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .voie-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+
+    .voie-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 15px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .voie-card.unlocked {
+      border-color: rgba(74, 222, 128, 0.5);
+    }
+
+    .chest-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .chest-art {
+      font-size: clamp(4.2rem, 12dvh, 6.8rem);
+      line-height: 1;
+      filter: drop-shadow(0 10px 26px rgba(192, 132, 252, 0.45));
+      transition: transform 0.25s ease;
+    }
+
+    .chest-art.pop {
+      transform: scale(1.14) rotate(-4deg);
+    }
+
+    .chest-reward-box {
+      max-width: 440px;
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 14px 16px;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* =========================================================================
+       4. ARÈNE PvP 1v1 COMPACTE 680x390 SANS OBSTACLES ('combat') DANS 100dvh
+       ========================================================================= */
+    .combat-hud-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .fighter-hud {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 6px 10px;
+      min-width: 0;
+    }
+
+    .fighter-hud.rival {
+      text-align: right;
+    }
+
+    .fighter-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: clamp(0.75rem, 1.8vw, 0.9rem);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .hp-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .hp-fill-player {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      transition: width 0.12s linear;
+    }
+
+    .hp-fill-rival {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      transition: width 0.12s linear;
+    }
+
+    .combat-center-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .phase-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: clamp(0.76rem, 1.9vw, 0.92rem);
+      background: rgba(31, 41, 55, 0.95);
+      border: 1.5px solid var(--cyan);
+      color: #e0f2fe;
+      white-space: nowrap;
+    }
+
+    .btn-quit-arena {
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.24);
+      border: 1.5px solid rgba(248, 113, 113, 0.75);
+      color: #fecaca;
+      font-weight: 900;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .arena-viewport {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      margin: 4px 0;
+    }
+
+    #arena-canvas {
+      display: block;
+      border-radius: 22px;
+      background: #0b1222;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+      touch-action: none;
+    }
+
+    .combat-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .joystick-zone {
+      position: relative;
+      width: clamp(92px, 16dvh, 116px);
+      height: clamp(92px, 16dvh, 116px);
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.9);
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      touch-action: none;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .joystick-knob {
+      width: 40%;
+      height: 40%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde68a, #d97706);
+      border: 2px solid #fffbeb;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+    }
+
+    .ammo-and-status {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .ammo-pips {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ammo-pip {
+      width: 28px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(55, 65, 81, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+
+    .ammo-pip-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24);
+    }
+
+    .status-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #e5e7eb;
+    }
+
+    .action-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pad-btn {
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      font-weight: 900;
+      font-size: clamp(0.82rem, 2vw, 0.98rem);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      touch-action: none;
+      white-space: nowrap;
+    }
+
+    .pad-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pad-btn-fly {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+    }
+
+    .pad-btn-power {
+      background: linear-gradient(135deg, #7e22ce, #db2777);
+    }
+
+    .pad-btn-shoot {
+      background: linear-gradient(135deg, #dc2626, #f59e0b);
+      min-width: 92px;
+    }
+
+    .pad-sub {
+      font-size: 0.68rem;
+      opacity: 0.94;
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       MODALE UNIVERSELLE & TOAST (SANS alert() NI confirm())
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      max-width: 430px;
+      width: 100%;
+      background: #111827;
+      border: 2px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: #fde68a;
+    }
+
+    .modal-text {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      color: #e5e7eb;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: calc(56px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(17, 24, 39, 0.96);
+      border: 1.5px solid var(--gold);
+      color: #fef9c3;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- 1. ÉCRAN D'ACCUEIL ('accueil') -->
+  <section id="screen-accueil" class="screen active" aria-label="Accueil Dragon Kingdom">
+    <header class="top-bar">
+      <div class="credits-pill" id="hud-credits">🪙 1000 Crédits</div>
+      <div class="top-group">
+        <button id="btn-open-voie" class="btn btn-voie" type="button">? Voie des Dragons</button>
+        <button id="btn-open-coffre" class="btn btn-coffre" type="button">🎁 COFFRE</button>
+        <button id="btn-reset-game-home" class="btn btn-reset" type="button">🔄 Recommencer le jeu</button>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <div class="home-side-left">
+        <div class="general-elo-banner">
+          <div class="general-elo-title">Rang Elo Général</div>
+          <div class="general-elo-val" id="home-general-elo">🥉 Bronze • 1500 Elo</div>
+        </div>
+        <div class="info-chip">
+          <div class="info-chip-label">Clan &amp; Tribu</div>
+          <div class="info-chip-val" id="home-tribe">Aile de Sable • Cycle 1</div>
+        </div>
+        <div class="info-chip">
+          <div class="info-chip-label">Rang &amp; Elo du Dragon</div>
+          <div class="info-chip-val" id="home-rank-elo">🥉 Bronze • 100 Elo</div>
+        </div>
+      </div>
+
+      <div class="home-center-stage">
+        <h1 class="brand-title">DRAGON KINGDOM : CYCLES DE PYRRHIA</h1>
+        <div class="portrait-ring" id="portrait-ring-btn" title="Voir tous les dragons">
+          <canvas id="portrait-canvas" width="220" height="220"></canvas>
+        </div>
+        <div class="hero-name-row">
+          <span class="hero-name" id="home-dragon-name">Sunny</span>
+          <span class="rank-badge" id="home-dragon-badge">☀️ Bronze</span>
+        </div>
+      </div>
+
+      <div class="home-side-right">
+        <div class="info-chip">
+          <div class="info-chip-label">Pouvoir Spécial (E / Q)</div>
+          <div class="info-chip-val" id="home-power-summary">Soleil du Désert : Nova solaire radiale + élan doré &amp; bouclier léger</div>
+        </div>
+        <div class="info-chip">
+          <div class="info-chip-label">Stats de Combat</div>
+          <div class="info-chip-val" id="home-stats-summary">❤️ 520 PV • 🔥 96 ATQ</div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="home-bottom-actions">
+      <div id="quick-switch-strip" class="quick-switch-strip" aria-label="Dragons débloqués"></div>
+      <div class="top-group">
+        <button id="btn-open-dragons" class="btn btn-dragon" type="button">🐉 DRAGON</button>
+        <button id="btn-start-pvp" class="btn btn-jouer" type="button">⚔️ JOUER</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- 2. VUE D'ENSEMBLE DES 15 DRAGONS ('dragons') — FIXE 100dvh SANS DÉFILEMENT -->
+  <section id="screen-dragons" class="screen" aria-label="Aperçu des 15 dragons">
+    <header class="top-bar">
+      <button id="btn-dragons-back" class="btn" type="button">← Accueil</button>
+      <div class="rank-badge" id="dragons-general-badge">🥉 Général : Bronze • 1500 Elo</div>
+      <div class="top-group">
+        <button id="btn-reset-game-dragons" class="btn btn-reset" type="button">🔄 Recommencer le jeu</button>
+        <div class="credits-pill" id="dragons-credits">🪙 1000</div>
+      </div>
+    </header>
+
+    <div id="dragons-grid" class="dragons-grid-15"></div>
+
+    <footer class="top-bar">
+      <span class="tile-power" style="max-width:none;">Touchez un dragon débloqué pour l’équiper.</span>
+      <button id="btn-dragons-play" class="btn btn-jouer" type="button" style="min-height:42px; padding:8px 18px; font-size:0.95rem;">⚔️ JOUER</button>
+    </footer>
+  </section>
+
+  <!-- 3. VOIE DES DRAGONS ('voie') -->
+  <section id="screen-voie" class="screen" aria-label="Voie des Dragons">
+    <header class="top-bar">
+      <button id="btn-voie-back" class="btn" type="button">← Accueil</button>
+      <div class="rank-badge">🗺️ Voie des Dragons</div>
+      <div class="credits-pill" id="voie-credits">🪙 1000</div>
+    </header>
+
+    <div id="voie-content" class="panel-scroll-box"></div>
+
+    <footer class="top-bar">
+      <span class="tile-power">Voie des Dragons • 5000 Crédits par dragon</span>
+      <button id="btn-voie-home-bottom" class="btn btn-voie" type="button">🏠 Retour Accueil</button>
+    </footer>
+  </section>
+
+  <!-- 4. BOÎTE DE VICTOIRE ('coffre') -->
+  <section id="screen-coffre" class="screen" aria-label="Boîte de Victoire">
+    <header class="top-bar">
+      <button id="btn-coffre-back" class="btn" type="button">← Accueil</button>
+      <div class="rank-badge" id="coffre-count-badge">🎁 Boîte de Victoire</div>
+      <div class="credits-pill" id="coffre-credits">🪙 1000</div>
+    </header>
+
+    <main class="chest-stage">
+      <div id="chest-art" class="chest-art" aria-hidden="true">🎁</div>
+      <div id="chest-reward-box" class="chest-reward-box">
+        <div id="chest-box-title" style="font-weight:900; font-size:1rem;">Boîte de Victoire</div>
+        <div id="chest-box-desc" style="font-size:0.84rem; color:var(--text-muted);">
+          Gagnée uniquement en remportant une partie.
+        </div>
+      </div>
+      <div class="top-group">
+        <button id="btn-open-chest-action" class="btn btn-jouer" type="button">✨ OUVRIR BOÎTE</button>
+        <button id="btn-chest-return-home" class="btn btn-voie" type="button">🏠 Retour à l’accueil</button>
+      </div>
+    </main>
+
+    <footer class="top-bar">
+      <span class="tile-power">Obtenue uniquement à la victoire en duel</span>
+      <span></span>
+    </footer>
+  </section>
+
+  <!-- 5. ARÈNE PvP 1v1 COMPACTE 680x390 SANS OBSTACLES ('combat') -->
+  <section id="screen-combat" class="screen" aria-label="Arène PvP 1v1">
+    <header class="combat-hud-top">
+      <div class="fighter-hud">
+        <div class="fighter-top-line">
+          <span id="hud-player-name">Sunny</span>
+          <span id="hud-player-hp">520 / 520</span>
+        </div>
+        <div class="hp-track">
+          <div id="hud-player-hp-bar" class="hp-fill-player"></div>
+        </div>
+      </div>
+
+      <div class="combat-center-meta">
+        <div id="hud-phase-pill" class="phase-pill">PRÊTS !</div>
+        <button id="btn-quit-combat" class="btn-quit-arena" type="button">✕ QUITTER</button>
+      </div>
+
+      <div class="fighter-hud rival">
+        <div class="fighter-top-line">
+          <span id="hud-rival-hp">520 / 520</span>
+          <span id="hud-rival-name">Rival</span>
+        </div>
+        <div class="hp-track">
+          <div id="hud-rival-hp-bar" class="hp-fill-rival"></div>
+        </div>
+      </div>
+    </header>
+
+    <div id="arena-viewport" class="arena-viewport">
+      <canvas id="arena-canvas"></canvas>
+    </div>
+
+    <footer class="combat-controls-bar">
+      <div id="joystick-zone" class="joystick-zone" aria-label="Déplacement">
+        <div id="joystick-knob" class="joystick-knob"></div>
+      </div>
+
+      <div class="ammo-and-status">
+        <div class="ammo-pips" aria-label="Munitions">
+          <div class="ammo-pip"><div id="ammo-0" class="ammo-pip-fill"></div></div>
+          <div class="ammo-pip"><div id="ammo-1" class="ammo-pip-fill"></div></div>
+          <div class="ammo-pip"><div id="ammo-2" class="ammo-pip-fill"></div></div>
+        </div>
+        <div id="combat-status-tags" class="status-tags">
+          <span>Arène ouverte</span>
+        </div>
+      </div>
+
+      <div class="action-cluster">
+        <button id="btn-pad-fly" class="pad-btn pad-btn-fly" type="button">
+          <span>🪽 VOLER</span>
+          <span id="fly-sub" class="pad-sub">Maj</span>
+        </button>
+        <button id="btn-pad-power" class="pad-btn pad-btn-power" type="button">
+          <span>⚡ POUVOIR</span>
+          <span id="power-sub" class="pad-sub">E / Q</span>
+        </button>
+        <button id="btn-pad-shoot" class="pad-btn pad-btn-shoot" type="button">
+          <span>TIRER</span>
+          <span id="shoot-sub" class="pad-sub">3/3</span>
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- MODALE UNIVERSELLE (FIN DE DUEL, DÉBLOCAGE, REMISE À ZÉRO, ETC.) -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title" class="modal-title">Titre</h2>
+      <p id="modal-text" class="modal-text">Message</p>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         CONSTANTES & 15 DRAGONS (CYCLES 1, 2 ET 3)
+         ===================================================================== */
+      const STORAGE_KEY = 'dragon_kingdom_save_v1';
+      const BACKUP_COOKIE_NAME = 'dk_save_b64';
+      const BACKUP_NAME_PREFIX = 'DRAGON_KINGDOM_SAVE_V1:';
+      const ARENA_W = 680;
+      const ARENA_H = 390;
+      const START_ELO = 100;
+      const INITIAL_CREDITS = 1000;
+      const VOIE_DRAGON_COST = 5000;
+      const CHEST_DRAGON_CHANCE = 0.01;
+      const CHEST_FALLBACK_CREDITS = 100;
+
+      // Plafonds stricts pour garder une arène 100% lisible et sans encombrement visuel
+      const MAX_PARTICLES = 14;
+      const MAX_WAVES = 2;
+      const MAX_POPUPS = 4;
+
+      const RANKS = [
+        { name: 'Bronze', minElo: 0, icon: '🥉', color: '#d97706' },
+        { name: 'Argent', minElo: 250, icon: '🥈', color: '#cbd5e1' },
+        { name: 'Or', minElo: 500, icon: '🥇', color: '#fbbf24' },
+        { name: 'Platine', minElo: 750, icon: '💠', color: '#38bdf8' },
+        { name: 'Diamant', minElo: 1000, icon: '💎', color: '#22d3ee' },
+        { name: 'Maître', minElo: 1250, icon: '👑', color: '#f472b6' },
+        { name: 'Légende', minElo: 1500, icon: '🌟', color: '#c084fc' },
+        { name: 'Créateur', minElo: 2000, icon: '🌌', color: '#fef08a' }
+      ];
+
+      const GENERAL_RANK_STEP = 2500;
+      const GENERAL_RANKS = RANKS.map((r, idx) => ({
+        name: r.name,
+        minElo: idx * GENERAL_RANK_STEP,
+        icon: r.icon,
+        color: r.color
+      }));
+
+      const DRAGONS = {
+        // Cycle 1
+        sunny: {
+          id: 'sunny',
+          name: 'Sunny',
+          tribe: 'Aile de Sable • Cycle 1',
+          icon: '☀️',
+          tier: 'tier1',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 520,
+          damage: 96,
+          speed: 252,
+          projSpeed: 650,
+          projColor: '#fde047',
+          scaleMain: '#f59e0b',
+          scaleSub: '#fde68a',
+          wingColor: '#fbbf24',
+          hornColor: '#fef9c3',
+          eyeColor: '#0284c7',
+          powerName: 'Soleil du Désert',
+          powerDesc: 'Nova solaire radiale + élan doré + bouclier léger',
+          powerCdMax: 4.3
+        },
+        argil: {
+          id: 'argil',
+          name: 'Argil',
+          tribe: 'Aile de Boue • Cycle 1',
+          icon: '🪨',
+          tier: 'tier1',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 640,
+          damage: 110,
+          speed: 210,
+          projSpeed: 575,
+          projColor: '#fb923c',
+          scaleMain: '#7c2d12',
+          scaleSub: '#b45309',
+          wingColor: '#57534e',
+          hornColor: '#d6d3d1',
+          eyeColor: '#f59e0b',
+          powerName: 'Carapace de Magma',
+          powerDesc: 'Bouclier magmatique + séisme boueux ralentissant/brouillant',
+          powerCdMax: 4.8
+        },
+        tsunami: {
+          id: 'tsunami',
+          name: 'Tsunami',
+          tribe: 'Aile d’Eau • Cycle 1',
+          icon: '🌊',
+          tier: 'tier1',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 560,
+          damage: 102,
+          speed: 240,
+          projSpeed: 635,
+          projColor: '#38bdf8',
+          scaleMain: '#0284c7',
+          scaleSub: '#7dd3fc',
+          wingColor: '#0369a1',
+          hornColor: '#e0f2fe',
+          eyeColor: '#34d399',
+          powerName: 'Raz-de-Marée',
+          powerDesc: 'Vague déferlante large + propulsion + répulsion',
+          powerCdMax: 4.6
+        },
+        glory: {
+          id: 'glory',
+          name: 'Glory',
+          tribe: 'Aile de Pluie • Cycle 1',
+          icon: '🌿',
+          tier: 'tier1',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 540,
+          damage: 106,
+          speed: 256,
+          projSpeed: 675,
+          projColor: '#4ade80',
+          scaleMain: '#16a34a',
+          scaleSub: '#a3e635',
+          wingColor: '#15803d',
+          hornColor: '#fef08a',
+          eyeColor: '#f43f5e',
+          powerName: 'Camouflage & Venin',
+          powerDesc: 'Invisibilité totale + dard perçant ralentissant',
+          powerCdMax: 4.5
+        },
+        starflight: {
+          id: 'starflight',
+          name: 'Starflight',
+          tribe: 'Aile de Nuit • Cycle 1',
+          icon: '🌌',
+          tier: 'tier1',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 515,
+          damage: 100,
+          speed: 236,
+          projSpeed: 625,
+          projColor: '#a5b4fc',
+          scaleMain: '#312e81',
+          scaleSub: '#6366f1',
+          wingColor: '#1e1b4b',
+          hornColor: '#e0e7ff',
+          eyeColor: '#fbbf24',
+          powerName: 'Éclipse Mentale',
+          powerDesc: 'Impulsion astrale brouillant le rival + 2 éclairs guidés',
+          powerCdMax: 4.4
+        },
+
+        // Cycle 2
+        kinkajoue: {
+          id: 'kinkajoue',
+          name: 'Kinkajoue',
+          tribe: 'Aile de Pluie • Cycle 2',
+          icon: '🌺',
+          tier: 'tier2',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 550,
+          damage: 104,
+          speed: 266,
+          projSpeed: 685,
+          projColor: '#f472b6',
+          scaleMain: '#ec4899',
+          scaleSub: '#fde047',
+          wingColor: '#38bdf8',
+          hornColor: '#fef9c3',
+          eyeColor: '#fde047',
+          powerName: 'Caméléon Prismatique',
+          powerDesc: 'Invisibilité caméléon + bond éclair + salve prismatique',
+          powerCdMax: 4.2
+        },
+        triton: {
+          id: 'triton',
+          name: 'Triton',
+          tribe: 'Aile d’Eau • Cycle 2',
+          icon: '🔱',
+          tier: 'tier2',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 610,
+          damage: 114,
+          speed: 232,
+          projSpeed: 655,
+          projColor: '#22d3ee',
+          scaleMain: '#0e7490',
+          scaleSub: '#67e8f9',
+          wingColor: '#155e75',
+          hornColor: '#cffafe',
+          eyeColor: '#38bdf8',
+          powerName: 'Tourbillon Abyssal',
+          powerDesc: 'Vortex marin ralentissant/attirant + lance d’eau & bouclier',
+          powerCdMax: 4.6
+        },
+        lune_claire: {
+          id: 'lune_claire',
+          name: 'Lune Claire',
+          tribe: 'Aile de Nuit • Cycle 2',
+          icon: '🌙',
+          tier: 'tier2',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 530,
+          damage: 108,
+          speed: 246,
+          projSpeed: 665,
+          projColor: '#c084fc',
+          scaleMain: '#4c1d95',
+          scaleSub: '#c4b5fd',
+          wingColor: '#3b0764',
+          hornColor: '#f3e8ff',
+          eyeColor: '#38bdf8',
+          powerName: 'Vision Lunaire',
+          powerDesc: 'Rayon lunaire perçant brouillant le rival + esquive furtive',
+          powerCdMax: 4.4
+        },
+        qibli: {
+          id: 'qibli',
+          name: 'Qibli',
+          tribe: 'Aile de Sable • Cycle 2',
+          icon: '🏜️',
+          tier: 'tier2',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 545,
+          damage: 106,
+          speed: 260,
+          projSpeed: 705,
+          projColor: '#fbbf24',
+          scaleMain: '#d97706',
+          scaleSub: '#fef08a',
+          wingColor: '#b45309',
+          hornColor: '#fffbeb',
+          eyeColor: '#10b981',
+          powerName: 'Tempête de Sable',
+          powerDesc: 'Sirocco tranchant ralentissant + ruée vive',
+          powerCdMax: 4.3
+        },
+        peril: {
+          id: 'peril',
+          name: 'Péril',
+          tribe: 'Aile du Ciel • Cycle 2',
+          icon: '🔥',
+          tier: 'tier2',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 575,
+          damage: 120,
+          speed: 252,
+          projSpeed: 695,
+          projColor: '#ff5722',
+          scaleMain: '#ea580c',
+          scaleSub: '#fdba74',
+          wingColor: '#c2410c',
+          hornColor: '#ffedd5',
+          eyeColor: '#fde047',
+          powerName: 'Fournaise Solaire',
+          powerDesc: 'Explosion incandescente rapprochée + salve brûlante',
+          powerCdMax: 4.5
+        },
+
+        // Cycle 3
+        blue: {
+          id: 'blue',
+          name: 'Blue',
+          tribe: 'Aile de Soie • Cycle 3',
+          icon: '🦋',
+          tier: 'tier3',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 540,
+          damage: 104,
+          speed: 250,
+          projSpeed: 670,
+          projColor: '#38bdf8',
+          scaleMain: '#2563eb',
+          scaleSub: '#93c5fd',
+          wingColor: '#60a5fa',
+          hornColor: '#dbeafe',
+          eyeColor: '#fde047',
+          powerName: 'Cocon de Soie Dorée',
+          powerDesc: 'Double bouclier de soie + tir perçant ralentissant fortement',
+          powerCdMax: 4.4
+        },
+        criquette: {
+          id: 'criquette',
+          name: 'Criquette',
+          tribe: 'Aile de Guêpe • Cycle 3',
+          icon: '🐝',
+          tier: 'tier3',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 525,
+          damage: 108,
+          speed: 274,
+          projSpeed: 720,
+          projColor: '#fbbf24',
+          scaleMain: '#ca8a04',
+          scaleSub: '#fef08a',
+          wingColor: '#a16207',
+          hornColor: '#fefce8',
+          eyeColor: '#e11d48',
+          powerName: 'Essaim Foudroyant',
+          powerDesc: 'Recharge 3 munitions + cadence accélérée + salve rapide',
+          powerCdMax: 4.2
+        },
+        drosera: {
+          id: 'drosera',
+          name: 'Droséra',
+          tribe: 'Aile de Feuille • Cycle 3',
+          icon: '🍃',
+          tier: 'tier3',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 585,
+          damage: 112,
+          speed: 238,
+          projSpeed: 645,
+          projColor: '#22c55e',
+          scaleMain: '#15803d',
+          scaleSub: '#86efac',
+          wingColor: '#166534',
+          hornColor: '#dcfce7',
+          eyeColor: '#f59e0b',
+          powerName: 'Fouet de la Jungle',
+          powerDesc: 'Régénération d’une partie des PV + lianes ralentissantes',
+          powerCdMax: 4.6
+        },
+        avalanche: {
+          id: 'avalanche',
+          name: 'Avalanche',
+          tribe: 'Aile de Glace • Cycle 3',
+          icon: '❄️',
+          tier: 'tier3',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 600,
+          damage: 110,
+          speed: 234,
+          projSpeed: 660,
+          projColor: '#bae6fd',
+          scaleMain: '#0284c7',
+          scaleSub: '#e0f2fe',
+          wingColor: '#7dd3fc',
+          hornColor: '#ffffff',
+          eyeColor: '#0369a1',
+          powerName: 'Blizzard Glacé',
+          powerDesc: 'Cristal de givre ralentissant durablement + bouclier glacé',
+          powerCdMax: 4.5
+        },
+        selena: {
+          id: 'selena',
+          name: 'Selena',
+          tribe: 'Aile de Soie • Cycle 3',
+          icon: '✨',
+          tier: 'tier3',
+          cost: VOIE_DRAGON_COST,
+          maxHp: 555,
+          damage: 116,
+          speed: 258,
+          projSpeed: 700,
+          projColor: '#f472b6',
+          scaleMain: '#db2777',
+          scaleSub: '#fbcfe8',
+          wingColor: '#e879f9',
+          hornColor: '#fdf2f8',
+          eyeColor: '#38bdf8',
+          powerName: 'Flamme de Soie',
+          powerDesc: 'Téléportation courte furtive + comète de soie ardente perçante',
+          powerCdMax: 4.3
+        }
+      };
+
+      const DRAGON_IDS = Object.keys(DRAGONS);
+
+      /* =====================================================================
+         UTILITAIRES ELO / RANGS & PERSISTANCE INDESTRUCTIBLE ('dragon_kingdom_save_v1')
+         ===================================================================== */
+      function safeNum(val, fallback) {
+        const n = Number(val);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function getRankForElo(elo) {
+        const e = Math.max(0, safeNum(elo, START_ELO));
+        let current = RANKS[0];
+        for (let i = 0; i < RANKS.length; i++) {
+          if (e >= RANKS[i].minElo) {
+            current = RANKS[i];
+          }
+        }
+        return current;
+      }
+
+      function getRankIndexForElo(elo) {
+        const e = Math.max(0, safeNum(elo, START_ELO));
+        let idx = 0;
+        for (let i = 0; i < RANKS.length; i++) {
+          if (e >= RANKS[i].minElo) idx = i;
+        }
+        return idx;
+      }
+
+      function computeTotalElo(saveObj) {
+        const src = saveObj && saveObj.elos ? saveObj.elos : (state.save && state.save.elos ? state.save.elos : {});
+        let sum = 0;
+        for (let i = 0; i < DRAGON_IDS.length; i++) {
+          sum += Math.max(0, Math.floor(safeNum(src[DRAGON_IDS[i]], START_ELO)));
+        }
+        return sum;
+      }
+
+      function getGeneralRankIndexForElo(totalElo) {
+        const t = Math.max(0, safeNum(totalElo, 0));
+        let idx = 0;
+        for (let i = 0; i < GENERAL_RANKS.length; i++) {
+          if (t >= GENERAL_RANKS[i].minElo) idx = i;
+        }
+        return idx;
+      }
+
+      function getGeneralRankForElo(totalElo) {
+        return GENERAL_RANKS[getGeneralRankIndexForElo(totalElo)] || GENERAL_RANKS[0];
+      }
+
+      function createDefaultSave() {
+        const unlocked = {};
+        const elos = {};
+        for (let i = 0; i < DRAGON_IDS.length; i++) {
+          const id = DRAGON_IDS[i];
+          unlocked[id] = (id === 'sunny');
+          elos[id] = START_ELO;
+        }
+        return {
+          credits: INITIAL_CREDITS,
+          victoryChests: 0,
+          selectedDragonId: 'sunny',
+          unlocked,
+          elos
+        };
+      }
+
+      function normalizeSaveObject(parsed, fallback) {
+        const base = fallback || createDefaultSave();
+        if (!parsed || typeof parsed !== 'object') return null;
+
+        const credits = Math.max(0, Math.floor(safeNum(parsed.credits, base.credits)));
+        const victoryChests = Math.max(0, Math.floor(safeNum(parsed.victoryChests, base.victoryChests)));
+        const unlocked = {};
+        const elos = {};
+        const legacyDragons = parsed.dragons && typeof parsed.dragons === 'object' ? parsed.dragons : null;
+
+        for (let i = 0; i < DRAGON_IDS.length; i++) {
+          const id = DRAGON_IDS[i];
+          const rawUnl = parsed.unlocked && typeof parsed.unlocked === 'object'
+            ? parsed.unlocked[id]
+            : (legacyDragons && legacyDragons[id] ? legacyDragons[id].unlocked : false);
+          unlocked[id] = (id === 'sunny') ? true : Boolean(rawUnl);
+
+          const rawElo = parsed.elos && typeof parsed.elos === 'object'
+            ? parsed.elos[id]
+            : (legacyDragons && legacyDragons[id] ? legacyDragons[id].elo : START_ELO);
+          elos[id] = Math.max(0, Math.floor(safeNum(rawElo, START_ELO)));
+        }
+
+        let selected = typeof parsed.selectedDragonId === 'string' && DRAGONS[parsed.selectedDragonId]
+          ? parsed.selectedDragonId
+          : (typeof parsed.activeDragonId === 'string' && DRAGONS[parsed.activeDragonId] ? parsed.activeDragonId : 'sunny');
+        if (!unlocked[selected]) selected = 'sunny';
+
+        return { credits, victoryChests, selectedDragonId: selected, unlocked, elos };
+      }
+
+      function readBackupCookie() {
+        try {
+          if (!document.cookie) return null;
+          const parts = document.cookie.split(';');
+          for (let i = 0; i < parts.length; i++) {
+            const p = parts[i].trim();
+            if (p.indexOf(BACKUP_COOKIE_NAME + '=') === 0) {
+              const encoded = decodeURIComponent(p.slice(BACKUP_COOKIE_NAME.length + 1));
+              const jsonStr = decodeURIComponent(escape(window.atob(encoded)));
+              return JSON.parse(jsonStr);
+            }
+          }
+        } catch (_err) {
+          // Ignore cookie errors
+        }
+        return null;
+      }
+
+      function writeBackupCookie(jsonStr) {
+        try {
+          const b64 = window.btoa(unescape(encodeURIComponent(jsonStr)));
+          if (b64.length > 3600) return;
+          const maxAge = 60 * 60 * 24 * 365 * 2;
+          const secureFlag = (window.location && window.location.protocol === 'https:') ? '; Secure' : '';
+          document.cookie = BACKUP_COOKIE_NAME + '=' + encodeURIComponent(b64) + '; Max-Age=' + maxAge + '; Path=/; SameSite=Lax' + secureFlag;
+        } catch (_err) {
+          // Ignore cookie write errors
+        }
+      }
+
+      function clearBackupCookie() {
+        try {
+          document.cookie = BACKUP_COOKIE_NAME + '=; Max-Age=0; Path=/; SameSite=Lax';
+        } catch (_err) {
+          // Ignore
+        }
+      }
+
+      function readWindowNameBackup() {
+        try {
+          if (typeof window.name !== 'string') return null;
+          const idx = window.name.indexOf(BACKUP_NAME_PREFIX);
+          if (idx === -1) return null;
+          const rawPart = window.name.slice(idx + BACKUP_NAME_PREFIX.length);
+          const endIdx = rawPart.indexOf('\n---END_DK_SAVE---');
+          const jsonStr = endIdx >= 0 ? rawPart.slice(0, endIdx) : rawPart;
+          return JSON.parse(jsonStr);
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function writeWindowNameBackup(jsonStr) {
+        try {
+          if (typeof window.name !== 'string') return;
+          const tag = BACKUP_NAME_PREFIX + jsonStr + '\n---END_DK_SAVE---';
+          const idx = window.name.indexOf(BACKUP_NAME_PREFIX);
+          if (idx !== -1) {
+            const after = window.name.slice(idx + BACKUP_NAME_PREFIX.length);
+            const endIdx = after.indexOf('\n---END_DK_SAVE---');
+            const tail = endIdx >= 0 ? after.slice(endIdx + '\n---END_DK_SAVE---'.length) : '';
+            window.name = window.name.slice(0, idx) + tag + tail;
+          } else {
+            window.name = (window.name ? window.name + '\n' : '') + tag;
+          }
+        } catch (_err) {
+          // Ignore window.name restrictions
+        }
+      }
+
+      let memoryFallbackSave = null;
+
+      function loadSave() {
+        const fallback = createDefaultSave();
+        const candidates = [];
+
+        try {
+          if (window.localStorage) {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) candidates.push(JSON.parse(raw));
+          }
+        } catch (_err) {
+          // Fallback to secondary stores
+        }
+
+        const winNameObj = readWindowNameBackup();
+        if (winNameObj) candidates.push(winNameObj);
+
+        const cookieObj = readBackupCookie();
+        if (cookieObj) candidates.push(cookieObj);
+
+        if (memoryFallbackSave) candidates.push(memoryFallbackSave);
+
+        for (let i = 0; i < candidates.length; i++) {
+          const norm = normalizeSaveObject(candidates[i], fallback);
+          if (norm) {
+            memoryFallbackSave = norm;
+            return norm;
+          }
+        }
+
+        return fallback;
+      }
+
+      function saveGame(save) {
+        const target = save || (state && state.save) || createDefaultSave();
+        const clean = {
+          credits: Math.max(0, Math.floor(safeNum(target.credits, INITIAL_CREDITS))),
+          victoryChests: Math.max(0, Math.floor(safeNum(target.victoryChests, 0))),
+          selectedDragonId: DRAGONS[target.selectedDragonId] ? target.selectedDragonId : 'sunny',
+          unlocked: {},
+          elos: {}
+        };
+
+        for (let i = 0; i < DRAGON_IDS.length; i++) {
+          const id = DRAGON_IDS[i];
+          clean.unlocked[id] = (id === 'sunny') ? true : Boolean(target.unlocked && target.unlocked[id]);
+          clean.elos[id] = Math.max(0, Math.floor(safeNum(target.elos && target.elos[id], START_ELO)));
+        }
+        if (!clean.unlocked[clean.selectedDragonId]) {
+          clean.selectedDragonId = 'sunny';
+        }
+
+        memoryFallbackSave = clean;
+        const jsonStr = JSON.stringify(clean);
+
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, jsonStr);
+          }
+        } catch (_err) {
+          // Secondary stores still preserve progress
+        }
+
+        writeWindowNameBackup(jsonStr);
+        writeBackupCookie(jsonStr);
+        return clean;
+      }
+
+      function reloadSaveFromStorage(syncUi) {
+        const restored = loadSave();
+        if (state && state.save) {
+          state.save = restored;
+          saveGame(state.save);
+          if (syncUi) {
+            renderAllMenus();
+            if (state.screen === 'combat' && state.combat) {
+              syncCombatHud();
+            }
+          }
+        }
+      }
+
+      function resetGameProgress() {
+        if (state.combat) {
+          state.combat.active = false;
+          state.combat.outcomeResolved = true;
+          state.combat = null;
+        }
+        clearCombatInputsAndOverlays();
+        const fresh = createDefaultSave();
+        state.save = fresh;
+        try {
+          if (window.localStorage) {
+            window.localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (_err) {
+          // Ignore
+        }
+        clearBackupCookie();
+        saveGame(fresh);
+        switchScreen('accueil');
+        renderAllMenus();
+        showToast('Progression réinitialisée (1000 Crédits • 1500 Elo général).');
+      }
+
+      function confirmResetGameModal() {
+        openModal(
+          '🔄 Recommencer le jeu ?',
+          'Recommencer le jeu ? Toute votre progression, vos crédits, coffres et scores Elo seront remis à zéro.',
+          [
+            {
+              label: 'Annuler',
+              className: 'btn btn-voie',
+              onClick: closeModal
+            },
+            {
+              label: 'Confirmer la remise à zéro',
+              className: 'btn btn-reset',
+              onClick: () => resetGameProgress()
+            }
+          ]
+        );
+      }
+
+      /* =====================================================================
+         ÉTAT GLOBAL & AUDIO SYNTHÉTIQUE
+         ===================================================================== */
+      const state = {
+        screen: 'accueil',
+        save: loadSave(),
+        combat: null,
+        arenaScale: 1,
+        arenaCssW: ARENA_W,
+        arenaCssH: ARENA_H,
+        lastFrameMs: 0,
+        animClock: 0
+      };
+
+      // Persiste immédiatement dès le chargement
+      state.save = saveGame(state.save);
+
+      let audioCtx = null;
+      function playTone(freq, duration, type, gainVal) {
+        try {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) return;
+          if (!audioCtx) audioCtx = new AudioCtor();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal || 0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (_err) {
+          // Ignoré en toute sécurité
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2400);
+      }
+
+      function openModal(title, text, buttons) {
+        const backdrop = document.getElementById('modal-backdrop');
+        const titleEl = document.getElementById('modal-title');
+        const textEl = document.getElementById('modal-text');
+        const actionsEl = document.getElementById('modal-actions');
+        if (!backdrop || !titleEl || !textEl || !actionsEl) return;
+
+        titleEl.textContent = title;
+        textEl.textContent = text;
+        actionsEl.innerHTML = '';
+
+        (buttons || [{ label: 'OK', className: 'btn btn-voie', onClick: closeModal }]).forEach((b) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = b.className || 'btn';
+          btn.textContent = b.label;
+          btn.addEventListener('click', () => {
+            closeModal();
+            if (typeof b.onClick === 'function') b.onClick();
+          });
+          actionsEl.appendChild(btn);
+        });
+
+        backdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modal-backdrop');
+        if (backdrop) backdrop.classList.remove('open');
+      }
+
+      /* =====================================================================
+         DESSIN PROCÉDURAL 2.5D D'UN DRAGON UNIQUE (ZÉRO TRAÎNÉE / ZÉRO DOUBLON)
+         ===================================================================== */
+      function drawDragonSprite(ctx, dragon, opts) {
+        const o = opts || {};
+        const x = safeNum(o.x, 0);
+        const y = safeNum(o.y, 0);
+        const angle = safeNum(o.angle, 0);
+        const scale = safeNum(o.scale, 1);
+        const wingPhase = safeNum(o.wingPhase, 0);
+        const flying = Boolean(o.flying);
+        const flash = safeNum(o.flash, 0) > 0;
+        const alpha = Math.max(0.06, Math.min(1, safeNum(o.alpha, 1)));
+        const shield = safeNum(o.shield, 0);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+
+        if (flying) {
+          ctx.translate(0, -8);
+          ctx.scale(scale * 1.12, scale * 1.12);
+        } else {
+          ctx.scale(scale, scale);
+        }
+
+        // Ombre portée douce sous le dragon
+        ctx.save();
+        ctx.translate(0, flying ? 16 : 6);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.rotate(angle);
+
+        const flap = Math.sin(wingPhase) * 0.38;
+        const mainCol = flash ? '#ffffff' : dragon.scaleMain;
+        const subCol = flash ? '#f8fafc' : dragon.scaleSub;
+        const wingCol = flash ? '#e2e8f0' : dragon.wingColor;
+
+        // Queue unique effilée
+        ctx.strokeStyle = mainCol;
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.quadraticCurveTo(-28, Math.sin(wingPhase * 0.5) * 6, -40, Math.sin(wingPhase * 0.7) * 9);
+        ctx.stroke();
+
+        // Ailes gauches et droites
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.scale(1, side);
+          ctx.rotate(-0.32 + flap * side);
+
+          const wingGrad = ctx.createLinearGradient(-4, 0, -24, -32);
+          wingGrad.addColorStop(0, mainCol);
+          wingGrad.addColorStop(1, wingCol);
+          ctx.fillStyle = wingGrad;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.lineWidth = 1.6;
+
+          ctx.beginPath();
+          ctx.moveTo(-2, -6);
+          ctx.quadraticCurveTo(-12, -34, -32, -26);
+          ctx.quadraticCurveTo(-22, -13, -26, -6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Corps principal
+        const bodyGrad = ctx.createLinearGradient(-18, -12, 18, 12);
+        bodyGrad.addColorStop(0, mainCol);
+        bodyGrad.addColorStop(0.55, subCol);
+        bodyGrad.addColorStop(1, mainCol);
+
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 20, 12.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tête
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(17, 0, 10.5, 8.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cornes
+        ctx.fillStyle = dragon.hornColor;
+        [-1, 1].forEach((side) => {
+          ctx.beginPath();
+          ctx.moveTo(12, side * 5);
+          ctx.lineTo(3, side * 13);
+          ctx.lineTo(17, side * 7);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Yeux
+        ctx.fillStyle = dragon.eyeColor;
+        [-1, 1].forEach((side) => {
+          ctx.beginPath();
+          ctx.arc(21, side * 4.2, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Anneau de bouclier discret
+        if (shield > 0) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 28, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         SYNCHRONISATION UI : ACCUEIL, 15 DRAGONS, VOIE & BOÎTE DE VICTOIRE
+         ===================================================================== */
+      function getSortedDragonIds() {
+        return DRAGON_IDS.slice().sort((a, b) => {
+          const eloA = safeNum(state.save.elos[a], START_ELO);
+          const eloB = safeNum(state.save.elos[b], START_ELO);
+          const rankA = getRankIndexForElo(eloA);
+          const rankB = getRankIndexForElo(eloB);
+          if (rankB !== rankA) return rankB - rankA;
+          if (eloB !== eloA) return eloB - eloA;
+          const unlA = state.save.unlocked[a] ? 1 : 0;
+          const unlB = state.save.unlocked[b] ? 1 : 0;
+          if (unlB !== unlA) return unlB - unlA;
+          return DRAGONS[a].name.localeCompare(DRAGONS[b].name, 'fr');
+        });
+      }
+
+      function equipDragon(id) {
+        if (!DRAGONS[id]) return;
+        if (!state.save.unlocked[id]) {
+          showToast('Dragon verrouillé — débloquez-le dans la Voie ou une Boîte de Victoire.');
+          return;
+        }
+        state.save.selectedDragonId = id;
+        saveGame(state.save);
+        renderAllMenus();
+        showToast(DRAGONS[id].name + ' est équipé !');
+      }
+
+      function renderCreditsAndChests() {
+        const chests = Math.max(0, Math.floor(safeNum(state.save.victoryChests, 0)));
+        const txt = '🪙 ' + state.save.credits + ' Crédits';
+        const shortTxt = '🪙 ' + state.save.credits;
+        const h = document.getElementById('hud-credits');
+        const d = document.getElementById('dragons-credits');
+        const v = document.getElementById('voie-credits');
+        const c = document.getElementById('coffre-credits');
+        if (h) h.textContent = txt;
+        if (d) d.textContent = shortTxt;
+        if (v) v.textContent = shortTxt;
+        if (c) c.textContent = shortTxt;
+
+        const homeChestBtn = document.getElementById('btn-open-coffre');
+        if (homeChestBtn) {
+          homeChestBtn.textContent = chests > 0 ? '🎁 BOÎTE DE VICTOIRE' : '🎁 COFFRE';
+        }
+
+        const openChestBtn = document.getElementById('btn-open-chest-action');
+        if (openChestBtn) {
+          openChestBtn.textContent = '✨ OUVRIR BOÎTE';
+          openChestBtn.disabled = chests <= 0;
+        }
+
+        const boxTitle = document.getElementById('chest-box-title');
+        const boxDesc = document.getElementById('chest-box-desc');
+        if (boxTitle && boxDesc && chests <= 0) {
+          boxTitle.textContent = 'Aucune Boîte de Victoire disponible';
+          boxDesc.textContent = 'Gagnée uniquement en remportant une partie.';
+        } else if (boxTitle && boxDesc && chests > 0) {
+          boxTitle.textContent = 'Boîte de Victoire prête';
+          boxDesc.textContent = 'Touchez Ouvrir Boîte pour découvrir votre récompense.';
+        }
+      }
+
+      function renderHome() {
+        const d = DRAGONS[state.save.selectedDragonId] || DRAGONS.sunny;
+        const elo = safeNum(state.save.elos[d.id], START_ELO);
+        const rank = getRankForElo(elo);
+        const totalElo = computeTotalElo(state.save);
+        const genRank = getGeneralRankForElo(totalElo);
+
+        const genEl = document.getElementById('home-general-elo');
+        const tribeEl = document.getElementById('home-tribe');
+        const rankEloEl = document.getElementById('home-rank-elo');
+        const nameEl = document.getElementById('home-dragon-name');
+        const badgeEl = document.getElementById('home-dragon-badge');
+        const powerEl = document.getElementById('home-power-summary');
+        const statsEl = document.getElementById('home-stats-summary');
+
+        if (genEl) genEl.textContent = genRank.icon + ' ' + genRank.name + ' • ' + totalElo + ' Elo';
+        if (tribeEl) tribeEl.textContent = d.tribe;
+        if (rankEloEl) rankEloEl.textContent = rank.icon + ' ' + rank.name + ' • ' + elo + ' Elo';
+        if (nameEl) nameEl.textContent = d.name;
+        if (badgeEl) {
+          badgeEl.textContent = d.icon + ' ' + rank.name;
+          badgeEl.style.borderColor = rank.color;
+        }
+        if (powerEl) powerEl.textContent = d.powerName + ' : ' + d.powerDesc;
+        if (statsEl) statsEl.textContent = '❤️ ' + d.maxHp + ' PV • 🔥 ' + d.damage + ' ATQ';
+
+        const strip = document.getElementById('quick-switch-strip');
+        if (strip) {
+          strip.innerHTML = '';
+          getSortedDragonIds().forEach((id) => {
+            if (!state.save.unlocked[id]) return;
+            const dr = DRAGONS[id];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mini-dragon-btn' + (id === d.id ? ' equipped' : '');
+            btn.textContent = dr.icon + ' ' + dr.name;
+            btn.addEventListener('click', () => equipDragon(id));
+            strip.appendChild(btn);
+          });
+        }
+      }
+
+      function renderDragonsOverview() {
+        const grid = document.getElementById('dragons-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        const totalElo = computeTotalElo(state.save);
+        const genRank = getGeneralRankForElo(totalElo);
+        const genBadge = document.getElementById('dragons-general-badge');
+        if (genBadge) {
+          genBadge.textContent = genRank.icon + ' Général : ' + genRank.name + ' • ' + totalElo + ' Elo';
+          genBadge.style.borderColor = genRank.color;
+        }
+
+        const sorted = getSortedDragonIds();
+        sorted.forEach((id) => {
+          const dr = DRAGONS[id];
+          const unlocked = Boolean(state.save.unlocked[id]);
+          const equipped = state.save.selectedDragonId === id;
+          const elo = safeNum(state.save.elos[id], START_ELO);
+          const rank = getRankForElo(elo);
+
+          const tile = document.createElement('div');
+          tile.className =
+            'dragon-tile' +
+            (equipped ? ' equipped' : '') +
+            (!unlocked ? ' locked' : '');
+
+          const head = document.createElement('div');
+          head.className = 'tile-head';
+          head.innerHTML =
+            '<span class="tile-name">' + dr.icon + ' ' + dr.name + '</span>' +
+            '<span class="tile-elo">' + elo + ' Elo</span>';
+
+          const mid = document.createElement('div');
+          mid.className = 'tile-mid';
+          mid.innerHTML =
+            '<span class="tile-rank" style="color:' + rank.color + ';">' + rank.icon + ' ' + rank.name + '</span>' +
+            '<span class="tile-status">' + (equipped ? 'ÉQUIPÉ' : (unlocked ? 'DÉBLOQUÉ' : '🔒 VERROUILLÉ')) + '</span>';
+
+          const power = document.createElement('div');
+          power.className = 'tile-power';
+          power.textContent = '⚡ ' + dr.powerName + ' — ' + dr.powerDesc;
+
+          tile.appendChild(head);
+          tile.appendChild(mid);
+          tile.appendChild(power);
+
+          tile.addEventListener('click', () => {
+            if (unlocked) {
+              equipDragon(id);
+            } else {
+              showToast(dr.name + ' (' + VOIE_DRAGON_COST + ' Crédits) est dans la Voie des Dragons.');
+            }
+          });
+
+          grid.appendChild(tile);
+        });
+      }
+
+      function renderVoie() {
+        const container = document.getElementById('voie-content');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const sections = [
+          { title: 'Voie des Dragons • Cycle 1 (5000 Crédits / dragon)', ids: ['sunny', 'argil', 'tsunami', 'glory', 'starflight'] },
+          { title: 'Voie des Dragons • Cycle 2 (5000 Crédits / dragon)', ids: ['kinkajoue', 'triton', 'lune_claire', 'qibli', 'peril'] },
+          { title: 'Voie des Dragons • Cycle 3 (5000 Crédits / dragon)', ids: ['blue', 'criquette', 'drosera', 'avalanche', 'selena'] }
+        ];
+
+        sections.forEach((sec) => {
+          const block = document.createElement('div');
+          block.className = 'tier-block';
+
+          const h2 = document.createElement('h2');
+          h2.className = 'tier-title';
+          h2.textContent = sec.title;
+          block.appendChild(h2);
+
+          const cardsWrap = document.createElement('div');
+          cardsWrap.className = 'voie-cards';
+
+          sec.ids.forEach((id) => {
+            const dr = DRAGONS[id];
+            const unlocked = Boolean(state.save.unlocked[id]);
+            const elo = safeNum(state.save.elos[id], START_ELO);
+            const rank = getRankForElo(elo);
+            const cost = VOIE_DRAGON_COST;
+
+            const card = document.createElement('div');
+            card.className = 'voie-card' + (unlocked ? ' unlocked' : '');
+
+            const topInfo = document.createElement('div');
+            topInfo.innerHTML =
+              '<div style="font-weight:900; font-size:0.98rem;">' + dr.icon + ' ' + dr.name + '</div>' +
+              '<div style="font-size:0.75rem; color:var(--text-muted);">' + dr.tribe + ' • ' + rank.icon + ' ' + rank.name + ' (' + elo + ')</div>' +
+              '<div style="font-size:0.78rem; color:#e5e7eb; margin-top:4px;">⚡ ' + dr.powerName + ' : ' + dr.powerDesc + '</div>';
+
+            const actionBtn = document.createElement('button');
+            actionBtn.type = 'button';
+
+            if (unlocked) {
+              const isSel = state.save.selectedDragonId === id;
+              actionBtn.className = 'btn ' + (isSel ? 'btn-dragon' : 'btn-voie');
+              actionBtn.textContent = isSel ? '✓ Équipé' : 'Équiper';
+              actionBtn.addEventListener('click', () => equipDragon(id));
+            } else {
+              const canAfford = state.save.credits >= cost;
+              actionBtn.className = 'btn ' + (canAfford ? 'btn-jouer' : '');
+              actionBtn.style.minHeight = '40px';
+              actionBtn.style.fontSize = '0.84rem';
+              actionBtn.textContent = 'Débloquer • 🪙 ' + cost;
+              actionBtn.addEventListener('click', () => unlockFromVoie(id));
+            }
+
+            card.appendChild(topInfo);
+            card.appendChild(actionBtn);
+            cardsWrap.appendChild(card);
+          });
+
+          block.appendChild(cardsWrap);
+          container.appendChild(block);
+        });
+      }
+
+      function unlockFromVoie(id) {
+        const dr = DRAGONS[id];
+        if (!dr || state.save.unlocked[id]) return;
+
+        const cost = VOIE_DRAGON_COST;
+        if (state.save.credits < cost) {
+          showToast('Crédits insuffisants (' + state.save.credits + ' / ' + cost + ').');
+          return;
+        }
+
+        state.save.credits -= cost;
+        state.save.unlocked[id] = true;
+        state.save.selectedDragonId = id;
+        saveGame(state.save);
+        renderAllMenus();
+
+        openModal(
+          dr.icon + ' ' + dr.name + ' débloqué !',
+          dr.name + ' (' + dr.powerName + ') a été acheté dans la Voie des Dragons et équipé. Souhaitez-vous retourner à l’accueil ?',
+          [
+            {
+              label: '🏠 Retour à l’accueil',
+              className: 'btn btn-jouer',
+              onClick: () => switchScreen('accueil')
+            },
+            {
+              label: 'Continuer ici',
+              className: 'btn btn-voie',
+              onClick: closeModal
+            }
+          ]
+        );
+      }
+
+      /* =====================================================================
+         BOÎTE DE VICTOIRE (OBTENUE UNIQUEMENT EN VICTOIRE, 1% DRAGON, +100 CRÉDITS)
+         ===================================================================== */
+      function openVictoryChest() {
+        const chests = Math.max(0, Math.floor(safeNum(state.save.victoryChests, 0)));
+        const boxEl = document.getElementById('chest-reward-box');
+        const artEl = document.getElementById('chest-art');
+
+        if (chests <= 0) {
+          showToast('Aucune Boîte de Victoire disponible — gagnez un duel d’abord.');
+          renderCreditsAndChests();
+          return;
+        }
+
+        state.save.victoryChests = chests - 1;
+
+        if (artEl) {
+          artEl.textContent = '🎊';
+          artEl.classList.remove('pop');
+          void artEl.offsetWidth;
+          artEl.classList.add('pop');
+        }
+
+        const lockedIds = DRAGON_IDS.filter((id) => !state.save.unlocked[id]);
+        const hitDragonRoll = Math.random() < CHEST_DRAGON_CHANCE;
+
+        if (lockedIds.length > 0 && hitDragonRoll) {
+          const pickedId = lockedIds[Math.floor(Math.random() * lockedIds.length)];
+          const picked = DRAGONS[pickedId];
+          state.save.unlocked[pickedId] = true;
+          state.save.selectedDragonId = pickedId;
+          saveGame(state.save);
+          renderAllMenus();
+          playTone(660, 0.2, 'triangle', 0.06);
+
+          if (boxEl) {
+            boxEl.innerHTML =
+              '<div id="chest-box-title" style="font-weight:900; font-size:1.05rem; color:#4ade80;">' + picked.icon + ' Nouveau Dragon : ' + picked.name + ' !</div>' +
+              '<div id="chest-box-desc" style="font-size:0.82rem; color:#e5e7eb;">⚡ ' + picked.powerName + ' — ' + picked.powerDesc + '</div>';
+          }
+          showToast(picked.name + ' débloqué et équipé !');
+        } else {
+          state.save.credits += CHEST_FALLBACK_CREDITS;
+          saveGame(state.save);
+          renderAllMenus();
+          playTone(520, 0.14, 'sine', 0.05);
+
+          if (boxEl) {
+            boxEl.innerHTML =
+              '<div id="chest-box-title" style="font-weight:900; color:#fde68a;">🪙 +' + CHEST_FALLBACK_CREDITS + ' Crédits !</div>' +
+              '<div id="chest-box-desc" style="font-size:0.84rem; color:#d1d5db;">Boîte de Victoire ouverte.</div>';
+          }
+          showToast('+' + CHEST_FALLBACK_CREDITS + ' Crédits obtenus !');
+        }
+      }
+
+      function renderAllMenus() {
+        renderCreditsAndChests();
+        renderHome();
+        renderDragonsOverview();
+        renderVoie();
+      }
+
+      function clearCombatInputsAndOverlays() {
+        closeModal();
+        Object.keys(heldKeys).forEach((k) => {
+          heldKeys[k] = false;
+        });
+        joyPointerId = null;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        const knob = document.getElementById('joystick-knob');
+        if (knob) knob.style.transform = 'translate(0px, 0px)';
+      }
+
+      function switchScreen(target) {
+        const valid = ['accueil', 'dragons', 'voie', 'coffre', 'combat'];
+        if (valid.indexOf(target) === -1) return;
+
+        clearCombatInputsAndOverlays();
+
+        if (state.screen === 'combat' && target !== 'combat') {
+          state.combat = null;
+        }
+
+        state.screen = target;
+        valid.forEach((name) => {
+          const el = document.getElementById('screen-' + name);
+          if (el) el.classList.toggle('active', name === target);
+        });
+
+        saveGame(state.save);
+        renderAllMenus();
+        if (target === 'combat') {
+          resizeArenaCanvas();
+        }
+      }
+
+      /* =====================================================================
+         SYSTÈME PvP 1v1 COMPACT 680x390 SANS OBSTACLES & RÉINITIALISATION TOTALE
+         ===================================================================== */
+      const heldKeys = Object.create(null);
+      const joyVec = { x: 0, y: 0 };
+      let joyPointerId = null;
+
+      function isInvisible(unit) {
+        return Boolean(unit && safeNum(unit.stealth, 0) > 0);
+      }
+
+      function createFreshCombatState() {
+        let pId = DRAGONS[state.save.selectedDragonId] ? state.save.selectedDragonId : 'sunny';
+        if (!state.save.unlocked[pId]) {
+          pId = 'sunny';
+          state.save.selectedDragonId = 'sunny';
+        }
+        const pDragon = DRAGONS[pId];
+        const pElo = Math.max(0, Math.floor(safeNum(state.save.elos[pId], START_ELO)));
+
+        const candidates = DRAGON_IDS.filter((id) => id !== pId);
+        const rId = candidates.length > 0
+          ? candidates[Math.floor(Math.random() * candidates.length)]
+          : 'argil';
+        const rDragon = DRAGONS[rId];
+
+        const cadScale = Math.max(0.85, Math.min(2.1, 0.9 + pElo / 1400));
+        const hpScale = Math.max(0.85, Math.min(2.2, 0.92 + pElo / 1500));
+        const rivalMaxHp = Math.max(360, Math.round(rDragon.maxHp * hpScale));
+
+        // Coup létal en 2 coups maximum (>= 50% des PV max du joueur)
+        const lethalTwoHitDmg = Math.ceil(pDragon.maxHp * 0.5);
+
+        return {
+          active: true,
+          phase: 'ready', // 'ready' -> 'active' -> 'ko'
+          readyTimer: 1.35,
+          shakeTimer: 0,
+          shakeMag: 0,
+          hitStop: 0,
+          outcomeResolved: false,
+          player: {
+            id: pId,
+            x: ARENA_W * 0.22,
+            y: ARENA_H * 0.5,
+            vx: 0,
+            vy: 0,
+            radius: 19,
+            angle: 0,
+            hp: pDragon.maxHp,
+            maxHp: pDragon.maxHp,
+            ammo: 3,
+            reloadTimer: 0,
+            reloadDur: 1.25,
+            fireCd: 0,
+            flying: false,
+            flyTimer: 0,
+            flyMax: 2.6,
+            flyCd: 0,
+            flyCdMax: 5.0,
+            powerCd: 0,
+            powerCdMax: pDragon.powerCdMax,
+            powerBoostTimer: 0,
+            shield: 0,
+            stealth: 0,
+            aiming: false,
+            aimX: ARENA_W * 0.65,
+            aimY: ARENA_H * 0.5,
+            wingPhase: 0,
+            flash: 0
+          },
+          rival: {
+            id: rId,
+            x: ARENA_W * 0.78,
+            y: ARENA_H * 0.5,
+            vx: 0,
+            vy: 0,
+            radius: 19,
+            angle: Math.PI,
+            hp: rivalMaxHp,
+            maxHp: rivalMaxHp,
+            cadScale,
+            lethalTwoHitDmg,
+            telegraphTimer: 0,
+            telegraphDur: 0.45,
+            telegraphAngle: Math.PI,
+            attackCd: Math.max(0.55, 1.3 / cadScale),
+            slowTimer: 0,
+            jamTimer: 0,
+            strafeDir: 1,
+            strafeTimer: 1.35,
+            driftAngle: Math.PI,
+            driftTimer: 1.0,
+            wingPhase: 0,
+            flash: 0
+          },
+          projectiles: [],
+          waves: [],
+          particles: [],
+          popups: []
+        };
+      }
+
+      function startPvpMatch() {
+        clearCombatInputsAndOverlays();
+        state.combat = null;
+        state.combat = createFreshCombatState();
+        switchScreen('combat');
+        syncCombatHud();
+      }
+
+      function clampToArena(unit) {
+        unit.x = Math.max(unit.radius + 14, Math.min(ARENA_W - unit.radius - 14, unit.x));
+        unit.y = Math.max(unit.radius + 14, Math.min(ARENA_H - unit.radius - 14, unit.y));
+      }
+
+      function pushWave(spec) {
+        const c = state.combat;
+        if (!c) return;
+        while (c.waves.length >= MAX_WAVES) {
+          c.waves.shift();
+        }
+        c.waves.push({
+          x: spec.x,
+          y: spec.y,
+          r: spec.r || 14,
+          maxR: spec.maxR || 110,
+          color: spec.color || '#fde047',
+          style: spec.style || 'nova',
+          angle: spec.angle || 0,
+          life: Math.min(0.32, spec.life || 0.28),
+          maxLife: Math.min(0.32, spec.life || 0.28)
+        });
+      }
+
+      function pushProj(spec) {
+        const c = state.combat;
+        if (!c) return;
+        c.projectiles.push({
+          owner: spec.owner,
+          x: spec.x,
+          y: spec.y,
+          vx: spec.vx,
+          vy: spec.vy,
+          radius: spec.radius || 8,
+          damage: spec.damage || 85,
+          color: spec.color || '#fde047',
+          pierce: Boolean(spec.pierce),
+          homing: Boolean(spec.homing),
+          slowSec: safeNum(spec.slowSec, 0),
+          jamSec: safeNum(spec.jamSec, 0),
+          knockback: safeNum(spec.knockback, 0),
+          life: spec.life || 1.3
+        });
+      }
+
+      function spawnBurst(x, y, color, count) {
+        const c = state.combat;
+        if (!c) return;
+        const n = Math.max(1, Math.min(8, count || 6));
+        for (let i = 0; i < n; i++) {
+          while (c.particles.length >= MAX_PARTICLES) {
+            c.particles.shift();
+          }
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = 65 + Math.random() * 140;
+          c.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2.2 + Math.random() * 2.4,
+            color,
+            life: 0.22 + Math.random() * 0.14,
+            maxLife: 0.36
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color) {
+        const c = state.combat;
+        if (!c) return;
+        while (c.popups.length >= MAX_POPUPS) {
+          c.popups.shift();
+        }
+        c.popups.push({
+          x,
+          y,
+          text,
+          color: color || '#fff',
+          life: 0.65,
+          maxLife: 0.65
+        });
+      }
+
+      function applyRivalCc(rival, slowSec, jamSec, kbPx, fromX, fromY) {
+        if (!rival) return;
+        if (slowSec > 0) rival.slowTimer = Math.max(rival.slowTimer, slowSec);
+        if (jamSec > 0) rival.jamTimer = Math.max(rival.jamTimer, jamSec);
+        if (kbPx > 0) {
+          const dx = rival.x - fromX;
+          const dy = rival.y - fromY;
+          const dist = Math.hypot(dx, dy) || 1;
+          rival.x += (dx / dist) * kbPx;
+          rival.y += (dy / dist) * kbPx;
+          clampToArena(rival);
+        }
+      }
+
+      function inflictDamage(target, amount, pierceShield) {
+        const c = state.combat;
+        if (!c || !target || !c.active || c.phase !== 'active' || c.outcomeResolved) return;
+        const dmg = Math.max(1, Math.round(amount));
+
+        if (!pierceShield && target.shield && target.shield > 0) {
+          target.shield -= 1;
+          target.flash = 0.1;
+          spawnPopup(target.x, target.y - 24, '🛡️ BOUCLIER', '#38bdf8');
+          playTone(520, 0.08, 'sine', 0.045);
+          return;
+        }
+
+        target.hp = Math.max(0, target.hp - dmg);
+        target.flash = 0.12;
+        c.hitStop = 0.02;
+        c.shakeTimer = 0.08;
+        c.shakeMag = 3;
+        spawnBurst(target.x, target.y, target === c.player ? '#f87171' : '#fde047', 6);
+        spawnPopup(target.x, target.y - 22, '-' + dmg, target === c.player ? '#fca5a5' : '#fef08a');
+        playTone(target === c.player ? 180 : 440, 0.08, 'square', 0.04);
+
+        if (target.hp <= 0 && !c.outcomeResolved) {
+          resolveMatchOutcome(target === c.rival);
+        }
+      }
+
+      function resolveMatchOutcome(playerWon) {
+        const c = state.combat;
+        if (!c || c.outcomeResolved) return;
+        c.outcomeResolved = true;
+        c.active = false;
+        c.phase = 'ko';
+        c.projectiles = [];
+        c.waves = [];
+        c.particles = [];
+        c.popups = [];
+        c.hitStop = 0;
+        c.shakeTimer = 0;
+        if (c.player) {
+          c.player.vx = 0;
+          c.player.vy = 0;
+          c.player.aiming = false;
+          c.player.flying = false;
+          c.player.stealth = 0;
+        }
+        if (c.rival) {
+          c.rival.vx = 0;
+          c.rival.vy = 0;
+          c.rival.telegraphTimer = 0;
+        }
+
+        const pId = DRAGONS[c.player.id] ? c.player.id : 'sunny';
+        const pDragon = DRAGONS[pId];
+        const prevElo = Math.max(0, Math.floor(safeNum(state.save.elos[pId], START_ELO)));
+        const prevRankIdx = getRankIndexForElo(prevElo);
+        const prevTotalElo = computeTotalElo(state.save);
+        const prevGenRankIdx = getGeneralRankIndexForElo(prevTotalElo);
+
+        const delta = playerWon ? 100 : -50;
+        const nextElo = Math.max(0, prevElo + delta);
+        state.save.elos[pId] = nextElo;
+        // Boîte de Victoire obtenue UNIQUEMENT à la victoire d'une partie
+        if (playerWon) {
+          state.save.victoryChests = Math.max(0, Math.floor(safeNum(state.save.victoryChests, 0))) + 1;
+        }
+        // Aucun dragon n'est jamais retiré ni verrouillé en cas de défaite
+        state.save.unlocked[pId] = true;
+        saveGame(state.save);
+
+        const nextRank = getRankForElo(nextElo);
+        const nextRankIdx = getRankIndexForElo(nextElo);
+        const rankedUp = playerWon && nextRankIdx > prevRankIdx;
+
+        const nextTotalElo = computeTotalElo(state.save);
+        const nextGenRank = getGeneralRankForElo(nextTotalElo);
+        const nextGenRankIdx = getGeneralRankIndexForElo(nextTotalElo);
+        const generalRankedUp = playerWon && nextGenRankIdx > prevGenRankIdx;
+
+        if (generalRankedUp) {
+          showToast('👑 Nouveau rang général : ' + nextGenRank.name + ' (' + nextTotalElo + ' Elo) !');
+        } else if (rankedUp) {
+          showToast('🌟 Nouveau rang : ' + nextRank.name + ' !');
+        }
+
+        syncCombatHud();
+        renderAllMenus();
+
+        const title = playerWon
+          ? ((generalRankedUp || rankedUp) ? '🌟 VICTOIRE & MONTÉE DE RANG !' : '🏆 VICTOIRE EN DUEL !')
+          : '💥 K.O. — DÉFAITE';
+
+        const summary =
+          (playerWon ? '+100 Elo • +1 Boîte de Victoire' : '-50 Elo') +
+          ' sur ' + pDragon.name + ' (' + prevElo + ' → ' + nextElo + ' Elo • ' + nextRank.icon + ' ' + nextRank.name + ').' +
+          ' Elo Général : ' + nextTotalElo + ' Elo (' + nextGenRank.icon + ' ' + nextGenRank.name + ').' +
+          (generalRankedUp ? ' Palier général ' + nextGenRank.name + ' franchi !' : '') +
+          (rankedUp ? ' Nouveau rang dragon : ' + nextRank.name + ' !' : '') +
+          (playerWon ? '' : ' Aucun dragon débloqué n’est perdu.');
+
+        openModal(title, summary, [
+          {
+            label: '⚔️ Rejouer',
+            className: 'btn btn-jouer',
+            onClick: () => startPvpMatch()
+          },
+          {
+            label: '🏠 Accueil',
+            className: 'btn btn-voie',
+            onClick: () => switchScreen('accueil')
+          }
+        ]);
+      }
+
+      /* =====================================================================
+         ACTIONS DE COMBAT : TIRER, VOLER, POUVOIR SPÉCIAL (15 DRAGONS)
+         ===================================================================== */
+      function triggerPlayerShoot() {
+        const c = state.combat;
+        if (!c || !c.active || c.phase !== 'active') return;
+        const p = c.player;
+        const d = DRAGONS[p.id];
+        if (p.ammo <= 0 || p.fireCd > 0) return;
+
+        p.ammo -= 1;
+        p.fireCd = p.powerBoostTimer > 0 ? 0.14 : 0.22;
+
+        if (!p.aiming && c.rival && !isInvisible(c.rival)) {
+          p.angle = Math.atan2(c.rival.y - p.y, c.rival.x - p.x);
+        }
+
+        const spd = d.projSpeed * (p.powerBoostTimer > 0 ? 1.15 : 1.0);
+        const dmg = Math.round(d.damage * (p.powerBoostTimer > 0 ? 1.2 : 1.0));
+
+        pushProj({
+          owner: 'player',
+          x: p.x + Math.cos(p.angle) * 22,
+          y: p.y + Math.sin(p.angle) * 22,
+          vx: Math.cos(p.angle) * spd,
+          vy: Math.sin(p.angle) * spd,
+          radius: 8,
+          damage: dmg,
+          color: d.projColor,
+          life: 1.35
+        });
+
+        playTone(580, 0.06, 'triangle', 0.04);
+        syncCombatHud();
+      }
+
+      function triggerPlayerFly() {
+        const c = state.combat;
+        if (!c || !c.active || c.phase !== 'active') return;
+        const p = c.player;
+        if (p.flying || p.flyCd > 0) return;
+
+        p.flying = true;
+        p.flyTimer = p.flyMax;
+        p.flyCd = p.flyCdMax;
+        spawnBurst(p.x, p.y, '#38bdf8', 6);
+        spawnPopup(p.x, p.y - 26, '🪽 EN VOL', '#7dd3fc');
+        playTone(640, 0.12, 'sine', 0.05);
+        syncCombatHud();
+      }
+
+      function triggerPlayerPower() {
+        const c = state.combat;
+        if (!c || !c.active || c.phase !== 'active') return;
+        const p = c.player;
+        const r = c.rival;
+        const d = DRAGONS[p.id];
+        if (p.powerCd > 0) return;
+
+        p.powerCd = d.powerCdMax;
+        const ang = isInvisible(r) ? p.angle : Math.atan2(r.y - p.y, r.x - p.x);
+        p.angle = ang;
+        playTone(790, 0.14, 'sawtooth', 0.05);
+
+        if (p.id === 'sunny') {
+          p.shield = Math.max(p.shield, 1);
+          p.powerBoostTimer = 1.8;
+          p.x += Math.cos(ang) * 44;
+          p.y += Math.sin(ang) * 44;
+          clampToArena(p);
+          pushWave({ x: p.x, y: p.y, r: 16, maxR: 120, color: '#fde047', style: 'nova', life: 0.28 });
+          if (!isInvisible(r) && Math.hypot(r.x - p.x, r.y - p.y) <= 145) {
+            inflictDamage(r, Math.round(d.damage * 1.35), true);
+            applyRivalCc(r, 1.1, 0, 26, p.x, p.y);
+          }
+          spawnPopup(p.x, p.y - 28, '☀️ SOLEIL DU DÉSERT', '#fde047');
+        } else if (p.id === 'argil') {
+          p.shield = Math.max(p.shield, 2);
+          pushWave({ x: p.x, y: p.y, r: 16, maxR: 132, color: '#fb923c', style: 'quake', life: 0.3 });
+          if (!isInvisible(r) && Math.hypot(r.x - p.x, r.y - p.y) <= 162) {
+            inflictDamage(r, Math.round(d.damage * 1.4), true);
+            applyRivalCc(r, 2.2, 0.6, 22, p.x, p.y);
+          }
+          spawnPopup(p.x, p.y - 28, '🪨 CARAPACE DE MAGMA', '#fb923c');
+        } else if (p.id === 'tsunami') {
+          p.powerBoostTimer = 1.7;
+          p.x += Math.cos(ang) * 34;
+          p.y += Math.sin(ang) * 34;
+          clampToArena(p);
+          pushWave({ x: p.x, y: p.y, r: 14, maxR: 108, color: '#38bdf8', style: 'arc', angle: ang, life: 0.28 });
+          for (let i = -2; i <= 2; i++) {
+            const a = ang + i * 0.13;
+            pushProj({
+              owner: 'player',
+              x: p.x + Math.cos(a) * 22,
+              y: p.y + Math.sin(a) * 22,
+              vx: Math.cos(a) * 700,
+              vy: Math.sin(a) * 700,
+              radius: 10,
+              damage: Math.round(d.damage * 0.92),
+              color: '#38bdf8',
+              slowSec: 1.5,
+              knockback: 26,
+              life: 1.15
+            });
+          }
+          spawnPopup(p.x, p.y - 28, '🌊 RAZ-DE-MARÉE', '#38bdf8');
+        } else if (p.id === 'glory') {
+          p.stealth = 2.7;
+          p.powerBoostTimer = 1.9;
+          pushProj({
+            owner: 'player',
+            x: p.x + Math.cos(ang) * 24,
+            y: p.y + Math.sin(ang) * 24,
+            vx: Math.cos(ang) * 800,
+            vy: Math.sin(ang) * 800,
+            radius: 11,
+            damage: Math.round(d.damage * 1.4),
+            color: '#4ade80',
+            pierce: true,
+            slowSec: 2.3,
+            life: 1.25
+          });
+          spawnPopup(p.x, p.y - 28, '🌿 CAMOUFLAGE & VENIN', '#4ade80');
+        } else if (p.id === 'starflight') {
+          pushWave({ x: p.x, y: p.y, r: 16, maxR: 126, color: '#a5b4fc', style: 'nova', life: 0.3 });
+          if (!isInvisible(r) && Math.hypot(r.x - p.x, r.y - p.y) <= 165) {
+            inflictDamage(r, Math.round(d.damage * 1.15), true);
+            applyRivalCc(r, 1.4, 2.3, 14, p.x, p.y);
+          }
+          [-1, 1].forEach((s) => {
+            const a2 = ang + s * 0.15;
+            pushProj({
+              owner: 'player',
+              x: p.x + Math.cos(a2) * 22,
+              y: p.y + Math.sin(a2) * 22,
+              vx: Math.cos(a2) * 690,
+              vy: Math.sin(a2) * 690,
+              radius: 9,
+              damage: Math.round(d.damage * 0.96),
+              color: '#a5b4fc',
+              homing: !isInvisible(r),
+              jamSec: 1.8,
+              life: 1.45
+            });
+          });
+          spawnPopup(p.x, p.y - 28, '🌌 ÉCLIPSE MENTALE', '#a5b4fc');
+        } else if (p.id === 'kinkajoue') {
+          p.stealth = 2.3;
+          p.powerBoostTimer = 2.0;
+          p.x += Math.cos(ang) * 50;
+          p.y += Math.sin(ang) * 50;
+          clampToArena(p);
+          const cols = ['#f472b6', '#fde047', '#38bdf8', '#4ade80'];
+          pushWave({ x: p.x, y: p.y, r: 14, maxR: 102, color: '#f472b6', style: 'nova', life: 0.28 });
+          for (let k = -1; k <= 1; k++) {
+            const a3 = ang + k * 0.14;
+            pushProj({
+              owner: 'player',
+              x: p.x + Math.cos(a3) * 22,
+              y: p.y + Math.sin(a3) * 22,
+              vx: Math.cos(a3) * 760,
+              vy: Math.sin(a3) * 760,
+              radius: 9,
+              damage: Math.round(d.damage * 1.02),
+              color: cols[(k + 4) % cols.length],
+              slowSec: 1.2,
+              life: 1.2
+            });
+          }
+          spawnPopup(p.x, p.y - 28, '🌺 CAMÉLÉON PRISMATIQUE', '#f472b6');
+        } else if (p.id === 'triton') {
+          p.shield = Math.max(p.shield, 1);
+          pushWave({ x: p.x, y: p.y, r: 18, maxR: 128, color: '#22d3ee', style: 'vortex', life: 0.3 });
+          if (!isInvisible(r) && Math.hypot(r.x - p.x, r.y - p.y) <= 175) {
+            const pullAng = Math.atan2(p.y - r.y, p.x - r.x);
+            r.x += Math.cos(pullAng) * 24;
+            r.y += Math.sin(pullAng) * 24;
+            clampToArena(r);
+            inflictDamage(r, Math.round(d.damage * 1.2), true);
+            applyRivalCc(r, 2.0, 1.0, 0, p.x, p.y);
+          }
+          pushProj({
+            owner: 'player',
+            x: p.x + Math.cos(ang) * 24,
+            y: p.y + Math.sin(ang) * 24,
+            vx: Math.cos(ang) * 820,
+            vy: Math.sin(ang) * 820,
+            radius: 12,
+            damage: Math.round(d.damage * 1.45),
+            color: '#22d3ee',
+            pierce: true,
+            slowSec: 1.4,
+            life: 1.25
+          });
+          spawnPopup(p.x, p.y - 28, '🔱 TOURBILLON ABYSSAL', '#22d3ee');
+        } else if (p.id === 'lune_claire') {
+          p.stealth = 1.6;
+          p.powerBoostTimer = 1.9;
+          p.x -= Math.cos(ang) * 26;
+          p.y -= Math.sin(ang) * 26;
+          clampToArena(p);
+          pushWave({ x: p.x, y: p.y, r: 12, maxR: 92, color: '#c084fc', style: 'nova', life: 0.26 });
+          pushProj({
+            owner: 'player',
+            x: p.x + Math.cos(ang) * 24,
+            y: p.y + Math.sin(ang) * 24,
+            vx: Math.cos(ang) * 880,
+            vy: Math.sin(ang) * 880,
+            radius: 13,
+            damage: Math.round(d.damage * 1.58),
+            color: '#e9d5ff',
+            pierce: true,
+            jamSec: 1.5,
+            life: 1.35
+          });
+          spawnPopup(p.x, p.y - 28, '🌙 VISION LUNAIRE', '#e9d5ff');
+        } else if (p.id === 'qibli') {
+          p.powerBoostTimer = 2.2;
+          p.x += Math.cos(ang) * 46;
+          p.y += Math.sin(ang) * 46;
+          clampToArena(p);
+          pushWave({ x: p.x, y: p.y, r: 16, maxR: 116, color: '#fbbf24', style: 'vortex', life: 0.28 });
+          for (let n = -2; n <= 2; n++) {
+            const a5 = ang + n * 0.11;
+            pushProj({
+              owner: 'player',
+              x: p.x + Math.cos(a5) * 22,
+              y: p.y + Math.sin(a5) * 22,
+              vx: Math.cos(a5) * 800,
+              vy: Math.sin(a5) * 800,
+              radius: 8,
+              damage: Math.round(d.damage * 0.94),
+              color: '#fbbf24',
+              slowSec: 1.6,
+              life: 1.15
+            });
+          }
+          spawnPopup(p.x, p.y - 28, '🏜️ TEMPÊTE DE SABLE', '#fbbf24');
+        } else if (p.id === 'peril') {
+          p.powerBoostTimer = 1.8;
+          pushWave({ x: p.x, y: p.y, r: 18, maxR: 132, color: '#ff5722', style: 'nova', life: 0.3 });
+          if (!isInvisible(r) && Math.hypot(r.x - p.x, r.y - p.y) <= 155) {
+            inflictDamage(r, Math.round(d.damage * 1.52), true);
+            applyRivalCc(r, 1.2, 1.0, 26, p.x, p.y);
+          }
+          for (let q = -2; q <= 2; q++) {
+            const a6 = ang + q * 0.15;
+            pushProj({
+              owner: 'player',
+              x: p.x + Math.cos(a6) * 22,
+              y: p.y + Math.sin(a6) * 22,
+              vx: Math.cos(a6) * 780,
+              vy: Math.sin(a6) * 780,
+              radius: 10,
+              damage: Math.round(d.damage * 0.98),
+              color: '#ff5722',
+              life: 1.15
+            });
+          }
+          spawnPopup(p.x, p.y - 28, '🔥 FOURNAISE SOLAIRE', '#ff5722');
+        } else if (p.id === 'blue') {
+          p.shield = Math.max(p.shield, 2);
+          pushWave({ x: p.x, y: p.y, r: 14, maxR: 102, color: '#93c5fd', style: 'nova', life: 0.28 });
+          pushProj({
+            owner: 'player',
+            x: p.x + Math.cos(ang) * 24,
+            y: p.y + Math.sin(ang) * 24,
+            vx: Math.cos(ang) * 750,
+            vy: Math.sin(ang) * 750,
+            radius: 13,
+            damage: Math.round(d.damage * 1.38),
+            color: '#93c5fd',
+            pierce: true,
+            slowSec: 2.4,
+            life: 1.3
+          });
+          spawnPopup(p.x, p.y - 28, '🦋 COCON DE SOIE DORÉE', '#93c5fd');
+        } else if (p.id === 'criquette') {
+          p.ammo = 3;
+          p.reloadTimer = 0;
+          p.fireCd = 0;
+          p.powerBoostTimer = 2.3;
+          pushWave({ x: p.x, y: p.y, r: 12, maxR: 94, color: '#fde047', style: 'arc', angle: ang, life: 0.25 });
+          for (let cIdx = -2; cIdx <= 2; cIdx++) {
+            const aC = ang + cIdx * 0.09;
+            pushProj({
+              owner: 'player',
+              x: p.x + Math.cos(aC) * 22,
+              y: p.y + Math.sin(aC) * 22,
+              vx: Math.cos(aC) * 840,
+              vy: Math.sin(aC) * 840,
+              radius: 8,
+              damage: Math.round(d.damage * 0.9),
+              color: '#fbbf24',
+              jamSec: 1.2,
+              life: 1.15
+            });
+          }
+          spawnPopup(p.x, p.y - 28, '🐝 ESSAIM FOUDROYANT', '#fde047');
+        } else if (p.id === 'drosera') {
+          const healAmt = Math.min(p.maxHp - p.hp, Math.round(p.maxHp * 0.14));
+          if (healAmt > 0) {
+            p.hp = Math.min(p.maxHp, p.hp + healAmt);
+            spawnPopup(p.x, p.y - 42, '+' + healAmt + ' PV', '#4ade80');
+          }
+          pushWave({ x: p.x, y: p.y, r: 16, maxR: 120, color: '#22c55e', style: 'quake', life: 0.28 });
+          for (let dIdx = -1; dIdx <= 1; dIdx++) {
+            const aD = ang + dIdx * 0.15;
+            pushProj({
+              owner: 'player',
+              x: p.x + Math.cos(aD) * 22,
+              y: p.y + Math.sin(aD) * 22,
+              vx: Math.cos(aD) * 730,
+              vy: Math.sin(aD) * 730,
+              radius: 11,
+              damage: Math.round(d.damage * 1.08),
+              color: '#22c55e',
+              slowSec: 2.2,
+              life: 1.2
+            });
+          }
+          spawnPopup(p.x, p.y - 28, '🍃 FOUET DE LA JUNGLE', '#86efac');
+        } else if (p.id === 'avalanche') {
+          p.shield = Math.max(p.shield, 1);
+          pushWave({ x: p.x, y: p.y, r: 16, maxR: 128, color: '#bae6fd', style: 'nova', life: 0.3 });
+          if (!isInvisible(r) && Math.hypot(r.x - p.x, r.y - p.y) <= 155) {
+            inflictDamage(r, Math.round(d.damage * 1.18), true);
+            applyRivalCc(r, 2.6, 1.4, 18, p.x, p.y);
+          }
+          for (let avIdx = -2; avIdx <= 2; avIdx++) {
+            const aAv = ang + avIdx * 0.12;
+            pushProj({
+              owner: 'player',
+              x: p.x + Math.cos(aAv) * 22,
+              y: p.y + Math.sin(aAv) * 22,
+              vx: Math.cos(aAv) * 740,
+              vy: Math.sin(aAv) * 740,
+              radius: 9,
+              damage: Math.round(d.damage * 0.92),
+              color: '#bae6fd',
+              slowSec: 2.5,
+              life: 1.2
+            });
+          }
+          spawnPopup(p.x, p.y - 28, '❄️ BLIZZARD GLACÉ', '#e0f2fe');
+        } else if (p.id === 'selena') {
+          p.stealth = 1.5;
+          p.powerBoostTimer = 1.9;
+          p.x += Math.cos(ang) * 60;
+          p.y += Math.sin(ang) * 60;
+          clampToArena(p);
+          pushWave({ x: p.x, y: p.y, r: 14, maxR: 102, color: '#f472b6', style: 'nova', life: 0.28 });
+          pushProj({
+            owner: 'player',
+            x: p.x + Math.cos(ang) * 24,
+            y: p.y + Math.sin(ang) * 24,
+            vx: Math.cos(ang) * 850,
+            vy: Math.sin(ang) * 850,
+            radius: 13,
+            damage: Math.round(d.damage * 1.52),
+            color: '#f472b6',
+            pierce: true,
+            slowSec: 1.4,
+            life: 1.25
+          });
+          spawnPopup(p.x, p.y - 28, '✨ FLAMME DE SOIE', '#fbcfe8');
+        }
+
+        syncCombatHud();
+      }
+
+      /* =====================================================================
+         MISE À JOUR PHYSIQUE, IA RIVAL & SYNCHRO HUD
+         ===================================================================== */
+      function syncCombatHud() {
+        const c = state.combat;
+        if (!c || !c.player || !c.rival) return;
+        const p = c.player;
+        const r = c.rival;
+        const pD = DRAGONS[p.id] || DRAGONS.sunny;
+        const rD = DRAGONS[r.id] || DRAGONS.argil;
+
+        const pName = document.getElementById('hud-player-name');
+        const rName = document.getElementById('hud-rival-name');
+        const pHpTxt = document.getElementById('hud-player-hp');
+        const rHpTxt = document.getElementById('hud-rival-hp');
+        const pBar = document.getElementById('hud-player-hp-bar');
+        const rBar = document.getElementById('hud-rival-hp-bar');
+        const phasePill = document.getElementById('hud-phase-pill');
+
+        if (pName) pName.textContent = pD.icon + ' ' + pD.name;
+        if (rName) rName.textContent = rD.name + ' ' + rD.icon;
+        if (pHpTxt) pHpTxt.textContent = p.hp + ' / ' + p.maxHp;
+        if (rHpTxt) rHpTxt.textContent = r.hp + ' / ' + r.maxHp;
+        if (pBar) pBar.style.width = Math.max(0, Math.min(100, (p.hp / Math.max(1, p.maxHp)) * 100)) + '%';
+        if (rBar) rBar.style.width = Math.max(0, Math.min(100, (r.hp / Math.max(1, r.maxHp)) * 100)) + '%';
+
+        if (phasePill) {
+          if (c.phase === 'ready') {
+            phasePill.textContent = 'PRÊTS ! ' + Math.max(1, Math.ceil(c.readyTimer));
+          } else if (c.phase === 'ko') {
+            phasePill.textContent = 'K.O. !';
+          } else {
+            phasePill.textContent = 'DUEL 1v1';
+          }
+        }
+
+        for (let i = 0; i < 3; i++) {
+          const fill = document.getElementById('ammo-' + i);
+          if (!fill) continue;
+          if (i < p.ammo) fill.style.width = '100%';
+          else if (i === p.ammo) fill.style.width = Math.max(0, Math.min(100, (p.reloadTimer / p.reloadDur) * 100)) + '%';
+          else fill.style.width = '0%';
+        }
+
+        const flySub = document.getElementById('fly-sub');
+        const powSub = document.getElementById('power-sub');
+        const shootSub = document.getElementById('shoot-sub');
+
+        if (flySub) {
+          if (p.flying) flySub.textContent = p.flyTimer.toFixed(1) + 's';
+          else if (p.flyCd > 0) flySub.textContent = p.flyCd.toFixed(1) + 's';
+          else flySub.textContent = 'Maj';
+        }
+        if (powSub) {
+          powSub.textContent = p.powerCd > 0 ? p.powerCd.toFixed(1) + 's' : 'E / Q';
+        }
+        if (shootSub) {
+          shootSub.textContent = p.ammo + '/3';
+        }
+
+        const tagsEl = document.getElementById('combat-status-tags');
+        if (tagsEl) {
+          const tags = [];
+          if (p.flying) tags.push('🪽 Vol');
+          if (isInvisible(p)) tags.push('👻 Invisible (' + p.stealth.toFixed(1) + 's)');
+          if (p.shield > 0) tags.push('🛡️ x' + p.shield);
+          if (r.slowTimer > 0) tags.push('❄️ Rival ralenti');
+          if (r.jamTimer > 0) tags.push('💫 Rival brouillé');
+          if (tags.length === 0) tags.push('Arène ouverte');
+          tagsEl.innerHTML = tags.map((t) => '<span>' + t + '</span>').join(' • ');
+        }
+      }
+
+      function stepFx(dt) {
+        const c = state.combat;
+        if (!c) return;
+
+        for (let w = c.waves.length - 1; w >= 0; w--) {
+          const wave = c.waves[w];
+          wave.life -= dt;
+          if (wave.life <= 0) {
+            c.waves.splice(w, 1);
+            continue;
+          }
+          const prog = 1 - Math.max(0, wave.life / Math.max(0.01, wave.maxLife));
+          wave.r = 14 + (wave.maxR - 14) * (1 - Math.pow(1 - prog, 2));
+        }
+
+        for (let i = c.particles.length - 1; i >= 0; i--) {
+          const pt = c.particles[i];
+          pt.life -= dt;
+          if (pt.life <= 0) {
+            c.particles.splice(i, 1);
+            continue;
+          }
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+        }
+
+        for (let j = c.popups.length - 1; j >= 0; j--) {
+          const pop = c.popups[j];
+          pop.life -= dt;
+          if (pop.life <= 0) {
+            c.popups.splice(j, 1);
+            continue;
+          }
+          pop.y -= 24 * dt;
+        }
+
+        if (c.shakeTimer > 0) {
+          c.shakeTimer = Math.max(0, c.shakeTimer - dt);
+        }
+      }
+
+      function stepCombat(dt) {
+        const c = state.combat;
+        if (!c) return;
+
+        if (c.hitStop > 0) {
+          c.hitStop = Math.max(0, c.hitStop - dt);
+          stepFx(dt * 0.4);
+          return;
+        }
+
+        stepFx(dt);
+
+        if (!c.active || c.phase === 'ko' || c.outcomeResolved) {
+          syncCombatHud();
+          return;
+        }
+
+        if (c.phase === 'ready') {
+          c.readyTimer -= dt;
+          if (c.readyTimer <= 0) {
+            c.phase = 'active';
+            spawnPopup(ARENA_W * 0.5, ARENA_H * 0.34, 'COMBAT !', '#fef08a');
+            playTone(720, 0.12, 'triangle', 0.05);
+          }
+          syncCombatHud();
+          return;
+        }
+
+        const p = c.player;
+        const r = c.rival;
+        const pD = DRAGONS[p.id];
+        const rD = DRAGONS[r.id];
+
+        p.fireCd = Math.max(0, p.fireCd - dt);
+        p.flyCd = Math.max(0, p.flyCd - dt);
+        p.powerCd = Math.max(0, p.powerCd - dt);
+        p.powerBoostTimer = Math.max(0, p.powerBoostTimer - dt);
+        p.stealth = Math.max(0, p.stealth - dt);
+        p.flash = Math.max(0, p.flash - dt);
+
+        if (p.flying) {
+          p.flyTimer -= dt;
+          if (p.flyTimer <= 0) {
+            p.flying = false;
+            p.flyTimer = 0;
+          }
+        }
+
+        const reloadRate = p.powerBoostTimer > 0 ? 1.55 : 1.0;
+        if (p.ammo < 3) {
+          p.reloadTimer += dt * reloadRate;
+          if (p.reloadTimer >= p.reloadDur) {
+            p.reloadTimer = 0;
+            p.ammo = Math.min(3, p.ammo + 1);
+          }
+        } else {
+          p.reloadTimer = 0;
+        }
+
+        let mx = joyVec.x;
+        let my = joyVec.y;
+        if (heldKeys['arrowleft'] || heldKeys['q'] || heldKeys['a']) mx -= 1;
+        if (heldKeys['arrowright'] || heldKeys['d']) mx += 1;
+        if (heldKeys['arrowup'] || heldKeys['z'] || heldKeys['w']) my -= 1;
+        if (heldKeys['arrowdown'] || heldKeys['s']) my += 1;
+        const mag = Math.hypot(mx, my);
+        if (mag > 1) {
+          mx /= mag;
+          my /= mag;
+        }
+
+        const pSpeedMult =
+          (p.flying ? 1.32 : 1.0) *
+          (isInvisible(p) ? 1.2 : 1.0) *
+          (p.powerBoostTimer > 0 ? 1.2 : 1.0);
+
+        p.vx = mx * pD.speed * pSpeedMult;
+        p.vy = my * pD.speed * pSpeedMult;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        clampToArena(p);
+
+        if (!p.aiming) {
+          if (Math.hypot(p.vx, p.vy) > 10) {
+            p.angle = Math.atan2(p.vy, p.vx);
+          } else if (r && !isInvisible(r)) {
+            p.angle = Math.atan2(r.y - p.y, r.x - p.x);
+          }
+        }
+        p.wingPhase += dt * (p.flying ? 16 : 9.5);
+
+        // IA Rival : vitesse ralentie + perte totale de vision/verrouillage si joueur invisible
+        r.flash = Math.max(0, r.flash - dt);
+        r.slowTimer = Math.max(0, r.slowTimer - dt);
+        r.jamTimer = Math.max(0, r.jamTimer - dt);
+        r.strafeTimer -= dt;
+        if (r.strafeTimer <= 0) {
+          r.strafeTimer = Math.max(0.65, 1.4 / Math.sqrt(r.cadScale));
+          r.strafeDir *= -1;
+        }
+
+        const hiddenTarget = isInvisible(p);
+        const rSlowMult = r.slowTimer > 0 ? 0.42 : 1.0;
+        const rBaseSpeed = Math.min(138, rD.speed * 0.38 * (0.85 + (r.cadScale - 1) * 0.1)) * rSlowMult;
+
+        if (hiddenTarget) {
+          r.telegraphTimer = 0;
+          r.driftTimer -= dt;
+          if (r.driftTimer <= 0) {
+            r.driftTimer = 0.8 + Math.random() * 0.55;
+            const toCenter = Math.atan2(ARENA_H * 0.5 - r.y, ARENA_W * 0.5 - r.x);
+            r.driftAngle = toCenter + (Math.random() - 0.5) * 1.3;
+          }
+          r.x += Math.cos(r.driftAngle) * rBaseSpeed * 0.52 * dt;
+          r.y += Math.sin(r.driftAngle) * rBaseSpeed * 0.52 * dt;
+          clampToArena(r);
+          r.angle += Math.sin(r.wingPhase * 0.25) * 1.1 * dt;
+          r.wingPhase += dt * 7.5;
+        } else {
+          const dx = p.x - r.x;
+          const dy = p.y - r.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const aimAng = Math.atan2(dy, dx);
+
+          let push = 0;
+          if (dist > 220) push = 0.58;
+          else if (dist < 120) push = -0.42;
+
+          const teleSlow = r.telegraphTimer > 0 ? 0.35 : 1.0;
+          const sideX = -Math.sin(aimAng) * r.strafeDir * 0.36;
+          const sideY = Math.cos(aimAng) * r.strafeDir * 0.36;
+
+          r.x += (Math.cos(aimAng) * push + sideX) * rBaseSpeed * teleSlow * dt;
+          r.y += (Math.sin(aimAng) * push + sideY) * rBaseSpeed * teleSlow * dt;
+          clampToArena(r);
+          r.wingPhase += dt * (8.5 * Math.min(2.0, r.cadScale));
+
+          if (r.telegraphTimer > 0) {
+            r.telegraphTimer -= dt;
+            if (r.telegraphTimer <= 0) {
+              r.telegraphTimer = 0;
+              const shotAng = r.telegraphAngle;
+              r.angle = shotAng;
+              pushProj({
+                owner: 'rival',
+                x: r.x + Math.cos(shotAng) * 22,
+                y: r.y + Math.sin(shotAng) * 22,
+                vx: Math.cos(shotAng) * Math.min(640, rD.projSpeed * (0.88 + (r.cadScale - 1) * 0.15)),
+                vy: Math.sin(shotAng) * Math.min(640, rD.projSpeed * (0.88 + (r.cadScale - 1) * 0.15)),
+                radius: 9,
+                damage: r.lethalTwoHitDmg,
+                color: rD.projColor,
+                life: 1.75
+              });
+              playTone(300, 0.08, 'sawtooth', 0.04);
+              const jamFactor = r.jamTimer > 0 ? 1.75 : 1.0;
+              r.attackCd = Math.max(0.55, (1.3 / r.cadScale) * jamFactor);
+            }
+          } else {
+            r.angle = aimAng;
+            const jamRate = r.jamTimer > 0 ? 0.45 : 1.0;
+            r.attackCd -= dt * r.cadScale * jamRate;
+            if (r.attackCd <= 0) {
+              r.telegraphDur = Math.max(0.28, 0.45 / Math.min(1.6, Math.sqrt(r.cadScale)));
+              r.telegraphTimer = r.telegraphDur;
+              r.telegraphAngle = aimAng + (Math.random() - 0.5) * 0.1;
+            }
+          }
+        }
+
+        for (let i = c.projectiles.length - 1; i >= 0; i--) {
+          if (!state.combat || !state.combat.active || state.combat.outcomeResolved) break;
+          const pr = c.projectiles[i];
+          pr.life -= dt;
+          if (pr.life <= 0) {
+            c.projectiles.splice(i, 1);
+            continue;
+          }
+
+          if (pr.homing && pr.owner === 'player' && r && !isInvisible(r)) {
+            const spd = Math.hypot(pr.vx, pr.vy) || 600;
+            const desired = Math.atan2(r.y - pr.y, r.x - pr.x);
+            const cur = Math.atan2(pr.vy, pr.vx);
+            let diff = desired - cur;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const nextAng = cur + Math.max(-4.8 * dt, Math.min(4.8 * dt, diff));
+            pr.vx = Math.cos(nextAng) * spd;
+            pr.vy = Math.sin(nextAng) * spd;
+          }
+
+          pr.x += pr.vx * dt;
+          pr.y += pr.vy * dt;
+
+          if (pr.x < -24 || pr.x > ARENA_W + 24 || pr.y < -24 || pr.y > ARENA_H + 24) {
+            c.projectiles.splice(i, 1);
+            continue;
+          }
+
+          if (pr.owner === 'player') {
+            if (Math.hypot(pr.x - r.x, pr.y - r.y) < pr.radius + r.radius) {
+              inflictDamage(r, pr.damage, pr.pierce);
+              applyRivalCc(r, pr.slowSec, pr.jamSec, pr.knockback, pr.x, pr.y);
+              if (!pr.pierce) {
+                c.projectiles.splice(i, 1);
+              }
+            }
+          } else {
+            // Un dragon invisible ne peut pas être ciblé ni verrouillé par un projectile autoguidé
+            if (isInvisible(p)) continue;
+            const hitR = p.flying ? (pr.radius + p.radius) * 0.42 : (pr.radius + p.radius);
+            if (Math.hypot(pr.x - p.x, pr.y - p.y) < hitR) {
+              inflictDamage(p, pr.damage, false);
+              c.projectiles.splice(i, 1);
+            }
+          }
+        }
+
+        syncCombatHud();
+      }
+
+      /* =====================================================================
+         RENDU CANVAS : PORTRAIT & ARÈNE PvP 680x390 (NETTOYAGE COMPLET À CHAQUE FRAME)
+         ===================================================================== */
+      function renderPortrait() {
+        const canvas = document.getElementById('portrait-canvas');
+        if (!canvas || state.screen !== 'accueil') return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const d = DRAGONS[state.save.selectedDragonId] || DRAGONS.sunny;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const grad = ctx.createRadialGradient(
+          canvas.width * 0.5,
+          canvas.height * 0.45,
+          12,
+          canvas.width * 0.5,
+          canvas.height * 0.5,
+          canvas.width * 0.48
+        );
+        grad.addColorStop(0, d.scaleSub + '33');
+        grad.addColorStop(1, 'rgba(9, 13, 26, 0.94)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        drawDragonSprite(ctx, d, {
+          x: canvas.width * 0.5 + 4,
+          y: canvas.height * 0.52,
+          angle: -0.25 + Math.sin(state.animClock * 1.5) * 0.08,
+          scale: 2.35,
+          wingPhase: state.animClock * 6.5,
+          flying: false,
+          flash: 0,
+          alpha: 1
+        });
+      }
+
+      function resizeArenaCanvas() {
+        const viewport = document.getElementById('arena-viewport');
+        const canvas = document.getElementById('arena-canvas');
+        if (!viewport || !canvas) return;
+
+        const rect = viewport.getBoundingClientRect();
+        const availW = Math.max(240, rect.width - 6);
+        const availH = Math.max(150, rect.height - 6);
+        const ratio = ARENA_W / ARENA_H;
+
+        let drawW = availW;
+        let drawH = drawW / ratio;
+        if (drawH > availH) {
+          drawH = availH;
+          drawW = drawH * ratio;
+        }
+
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.style.width = Math.floor(drawW) + 'px';
+        canvas.style.height = Math.floor(drawH) + 'px';
+        canvas.width = Math.max(1, Math.floor(drawW * dpr));
+        canvas.height = Math.max(1, Math.floor(drawH * dpr));
+
+        state.arenaCssW = Math.max(1, drawW);
+        state.arenaCssH = Math.max(1, drawH);
+        state.arenaScale = state.arenaCssW / ARENA_W;
+      }
+
+      function renderArena() {
+        const canvas = document.getElementById('arena-canvas');
+        const c = state.combat;
+        if (!canvas || !c || !c.player || !c.rival || state.screen !== 'combat') return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Effacement complet de tout le buffer physique à chaque frame
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+
+        const dpr = canvas.width / Math.max(1, state.arenaCssW);
+        ctx.save();
+        ctx.scale(dpr * state.arenaScale, dpr * state.arenaScale);
+
+        // Fond propre d'arène sans obstacles
+        const bgGrad = ctx.createRadialGradient(
+          ARENA_W * 0.5,
+          ARENA_H * 0.5,
+          20,
+          ARENA_W * 0.5,
+          ARENA_H * 0.5,
+          ARENA_W * 0.58
+        );
+        bgGrad.addColorStop(0, '#162238');
+        bgGrad.addColorStop(1, '#09101f');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, ARENA_W, ARENA_H);
+
+        if (c.shakeTimer > 0) {
+          const sx = (Math.random() - 0.5) * c.shakeMag * 2;
+          const sy = (Math.random() - 0.5) * c.shakeMag * 2;
+          ctx.translate(sx, sy);
+        }
+
+        // Cercle central et bordure propre (arène ouverte sans obstacles)
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ARENA_W * 0.5, ARENA_H * 0.5, 62, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(2, 2, ARENA_W - 4, ARENA_H - 4, 22);
+        ctx.stroke();
+
+        // Anneaux d'onde courts et légers (max 2)
+        for (let w = 0; w < c.waves.length; w++) {
+          const wave = c.waves[w];
+          const alpha = Math.max(0, wave.life / Math.max(0.01, wave.maxLife));
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.72;
+          ctx.strokeStyle = wave.color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          if (wave.style === 'arc') {
+            ctx.arc(wave.x, wave.y, wave.r, wave.angle - 0.8, wave.angle + 0.8);
+          } else {
+            ctx.arc(wave.x, wave.y, wave.r, 0, Math.PI * 2);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const p = c.player;
+        const r = c.rival;
+        const pD = DRAGONS[p.id] || DRAGONS.sunny;
+        const rD = DRAGONS[r.id] || DRAGONS.argil;
+
+        // Ligne de télégraphe du rival uniquement quand le joueur n'est pas invisible
+        if (!isInvisible(p) && r.telegraphTimer > 0) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.68)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(r.x, r.y);
+          ctx.lineTo(r.x + Math.cos(r.telegraphAngle) * 240, r.y + Math.sin(r.telegraphAngle) * 240);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Réticule de visée Brawl Stars du joueur
+        if (p.aiming && c.phase === 'active') {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.aimX, p.aimY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(p.aimX, p.aimY, 11, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Un seul sprite propre pour le rival et un seul sprite propre pour le joueur
+        drawDragonSprite(ctx, rD, {
+          x: r.x,
+          y: r.y,
+          angle: r.angle,
+          scale: 1,
+          wingPhase: r.wingPhase,
+          flying: false,
+          flash: r.flash,
+          alpha: 1,
+          shield: 0
+        });
+
+        // Silhouette discrète visible uniquement côté joueur lorsqu'il est invisible
+        drawDragonSprite(ctx, pD, {
+          x: p.x,
+          y: p.y,
+          angle: p.angle,
+          scale: 1,
+          wingPhase: p.wingPhase,
+          flying: p.flying,
+          flash: p.flash,
+          alpha: isInvisible(p) ? 0.24 : 1,
+          shield: p.shield
+        });
+
+        // Projectiles nets
+        for (let i = 0; i < c.projectiles.length; i++) {
+          const pr = c.projectiles[i];
+          ctx.save();
+          ctx.fillStyle = pr.color;
+          ctx.beginPath();
+          ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Particules légères (max 14)
+        for (let k = 0; k < c.particles.length; k++) {
+          const pt = c.particles[k];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Popups flottants (max 4)
+        for (let m = 0; m < c.popups.length; m++) {
+          const pop = c.popups[m];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+          ctx.font = '900 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.82)';
+          ctx.lineWidth = 3;
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+         BOUCLE PRINCIPALE & ÉVÉNEMENTS (CLAVIER, JOYSTICK, VISÉE, FERMETURE/VEILLE)
+         ===================================================================== */
+      function mainLoop(nowMs) {
+        try {
+          const stamp = Number.isFinite(nowMs) ? nowMs : performance.now();
+          if (!state.lastFrameMs) state.lastFrameMs = stamp;
+          const rawDt = (stamp - state.lastFrameMs) / 1000;
+          state.lastFrameMs = stamp;
+          const dt = Math.max(0.001, Math.min(0.05, rawDt));
+          state.animClock += dt;
+
+          if (state.screen === 'accueil') {
+            renderPortrait();
+          } else if (state.screen === 'combat' && state.combat) {
+            stepCombat(dt);
+            renderArena();
+          }
+        } catch (err) {
+          console.error('Erreur boucle:', err);
+          if (state.combat && state.combat.outcomeResolved) {
+            state.combat = null;
+          }
+        }
+        window.requestAnimationFrame(mainLoop);
+      }
+
+      function resetJoystick() {
+        joyPointerId = null;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        const knob = document.getElementById('joystick-knob');
+        if (knob) knob.style.transform = 'translate(0px, 0px)';
+      }
+
+      function bindEvents() {
+        document.getElementById('btn-open-voie').addEventListener('click', () => switchScreen('voie'));
+        document.getElementById('btn-open-coffre').addEventListener('click', () => switchScreen('coffre'));
+        document.getElementById('btn-reset-game-home').addEventListener('click', () => confirmResetGameModal());
+        document.getElementById('btn-open-dragons').addEventListener('click', () => switchScreen('dragons'));
+        document.getElementById('portrait-ring-btn').addEventListener('click', () => switchScreen('dragons'));
+        document.getElementById('btn-start-pvp').addEventListener('click', () => startPvpMatch());
+
+        document.getElementById('btn-dragons-back').addEventListener('click', () => switchScreen('accueil'));
+        document.getElementById('btn-reset-game-dragons').addEventListener('click', () => confirmResetGameModal());
+        document.getElementById('btn-dragons-play').addEventListener('click', () => startPvpMatch());
+
+        document.getElementById('btn-voie-back').addEventListener('click', () => switchScreen('accueil'));
+        document.getElementById('btn-voie-home-bottom').addEventListener('click', () => switchScreen('accueil'));
+
+        document.getElementById('btn-coffre-back').addEventListener('click', () => switchScreen('accueil'));
+        document.getElementById('btn-chest-return-home').addEventListener('click', () => switchScreen('accueil'));
+        document.getElementById('btn-open-chest-action').addEventListener('click', () => openVictoryChest());
+
+        document.getElementById('btn-quit-combat').addEventListener('click', () => switchScreen('accueil'));
+        document.getElementById('btn-pad-shoot').addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          triggerPlayerShoot();
+        });
+        document.getElementById('btn-pad-fly').addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          triggerPlayerFly();
+        });
+        document.getElementById('btn-pad-power').addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          triggerPlayerPower();
+        });
+
+        const joyZone = document.getElementById('joystick-zone');
+        const joyKnob = document.getElementById('joystick-knob');
+
+        function updateJoystickFromClient(clientX, clientY) {
+          const rect = joyZone.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          const maxR = rect.width * 0.34;
+          let dx = clientX - cx;
+          let dy = clientY - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxR && dist > 0) {
+            dx = (dx / dist) * maxR;
+            dy = (dy / dist) * maxR;
+          }
+          joyKnob.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)';
+          joyVec.x = maxR > 0 ? dx / maxR : 0;
+          joyVec.y = maxR > 0 ? dy / maxR : 0;
+        }
+
+        joyZone.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          joyPointerId = e.pointerId;
+          joyZone.setPointerCapture(e.pointerId);
+          updateJoystickFromClient(e.clientX, e.clientY);
+        });
+
+        joyZone.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== joyPointerId) return;
+          updateJoystickFromClient(e.clientX, e.clientY);
+        });
+
+        joyZone.addEventListener('pointerup', (e) => {
+          if (e.pointerId === joyPointerId) resetJoystick();
+        });
+        joyZone.addEventListener('pointercancel', resetJoystick);
+
+        const arenaCanvas = document.getElementById('arena-canvas');
+        function setAimFromEvent(e) {
+          const c = state.combat;
+          if (!c || !c.active || c.phase !== 'active') return;
+          const rect = arenaCanvas.getBoundingClientRect();
+          const lx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * ARENA_W;
+          const ly = ((e.clientY - rect.top) / Math.max(1, rect.height)) * ARENA_H;
+          c.player.aiming = true;
+          c.player.aimX = Math.max(0, Math.min(ARENA_W, lx));
+          c.player.aimY = Math.max(0, Math.min(ARENA_H, ly));
+          c.player.angle = Math.atan2(c.player.aimY - c.player.y, c.player.aimX - c.player.x);
+        }
+
+        arenaCanvas.addEventListener('pointerdown', (e) => {
+          setAimFromEvent(e);
+        });
+        arenaCanvas.addEventListener('pointermove', (e) => {
+          if (e.buttons > 0 || e.pointerType === 'touch') {
+            setAimFromEvent(e);
+          }
+        });
+        arenaCanvas.addEventListener('pointerup', () => {
+          if (state.combat && state.combat.player) {
+            state.combat.player.aiming = false;
+          }
+        });
+
+        window.addEventListener('keydown', (e) => {
+          const key = (e.key || '').toLowerCase();
+          heldKeys[key] = true;
+
+          if (state.screen === 'combat' && state.combat && state.combat.active) {
+            if (e.code === 'Space') {
+              e.preventDefault();
+              triggerPlayerShoot();
+            } else if (e.key === 'Shift') {
+              e.preventDefault();
+              triggerPlayerFly();
+            } else if (key === 'e' || key === 'q') {
+              e.preventDefault();
+              triggerPlayerPower();
+            }
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          const key = (e.key || '').toLowerCase();
+          heldKeys[key] = false;
+        });
+
+        function flushAndResetTransientInputs() {
+          Object.keys(heldKeys).forEach((k) => {
+            heldKeys[k] = false;
+          });
+          resetJoystick();
+          saveGame(state.save);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            flushAndResetTransientInputs();
+          } else {
+            state.lastFrameMs = performance.now();
+            reloadSaveFromStorage(true);
+            if (state.screen === 'combat') {
+              resizeArenaCanvas();
+            }
+          }
+        });
+
+        window.addEventListener('pagehide', () => {
+          flushAndResetTransientInputs();
+        });
+
+        window.addEventListener('pageshow', () => {
+          state.lastFrameMs = performance.now();
+          reloadSaveFromStorage(true);
+          if (state.screen === 'combat') {
+            resizeArenaCanvas();
+          }
+        });
+
+        window.addEventListener('blur', () => {
+          flushAndResetTransientInputs();
+        });
+
+        window.addEventListener('beforeunload', () => {
+          flushAndResetTransientInputs();
+        });
+
+        window.addEventListener('resize', () => {
+          if (state.screen === 'combat') {
+            resizeArenaCanvas();
+          }
+        });
+      }
+
+      function init() {
+        renderAllMenus();
+        bindEvents();
+        resizeArenaCanvas();
+        window.requestAnimationFrame(mainLoop);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
