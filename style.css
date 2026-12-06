@@ -1,0 +1,460 @@
+:root {
+    --primary: #d97706;
+    --primary-hover: #b45309;
+    --bg-dark: #111827;
+    --surface: #1f2937;
+    --text: #f9fafb;
+    --text-muted: #9ca3af;
+}
+
+* {
+    box-sizing: border-box;
+    touch-action: manipulation;
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#game-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.interactive {
+    pointer-events: auto;
+}
+
+/* Écran d'accueil fidèle aux croquis */
+#home-screen {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-rows: 1fr 2fr 1fr;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    background: radial-gradient(circle, #374151 0%, #111827 100%);
+}
+
+.home-left {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.home-center {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.home-right {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.stat-pill {
+    background-color: rgba(17, 24, 39, 0.85);
+    border: 2px solid #4b5563;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #fbbf24;
+}
+
+.btn-main {
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    color: #000;
+    border: 3px solid #fff;
+    border-radius: 18px;
+    padding: 14px 34px;
+    font-size: 24px;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #92400e;
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.btn-main:active {
+    transform: translateY(4px);
+    box-shadow: 0 4px 0 #92400e;
+}
+
+.btn-danger {
+    background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+    color: #fff;
+    box-shadow: 0 8px 0 #7f1d1d;
+    font-size: 18px;
+}
+
+.dragon-circle {
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    border: 6px solid #fbbf24;
+    background-color: var(--surface);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.45);
+    cursor: pointer;
+}
+
+.dragon-circle img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    border-radius: 50%;
+}
+
+.dragon-info-tag {
+    background-color: rgba(17, 24, 39, 0.9);
+    padding: 10px 18px;
+    border-radius: 14px;
+    border: 2px solid var(--primary);
+    text-align: center;
+    margin-top: 14px;
+    max-width: 320px;
+}
+
+.dragon-info-tag h2 {
+    margin: 0 0 4px 0;
+    font-size: 20px;
+}
+
+.dragon-info-tag p {
+    margin: 3px 0;
+    font-size: 14px;
+}
+
+.power-label {
+    color: #fbbf24;
+    font-weight: bold;
+}
+
+.menu-btn {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--text-muted);
+    padding: 11px 18px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-danger-small {
+    border-color: #ef4444;
+    color: #fca5a5;
+    font-size: 13px;
+    padding: 8px 12px;
+}
+
+/* Vue d'ensemble fixe 100dvh sans défilement */
+#dragons-screen {
+    display: none;
+    width: 100%;
+    height: 100dvh;
+    background-color: var(--bg-dark);
+    flex-direction: column;
+    padding: 12px;
+    overflow: hidden;
+}
+
+.screen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 10px;
+    gap: 10px;
+}
+
+.screen-header h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.dragons-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 8px;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+}
+
+.dragon-card {
+    background-color: var(--surface);
+    border-radius: 10px;
+    border: 2px solid #374151;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    cursor: pointer;
+    min-height: 0;
+}
+
+.dragon-card.active-card {
+    border-color: #fbbf24;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+}
+
+.dragon-card.locked {
+    filter: grayscale(1);
+    opacity: 0.65;
+}
+
+.dragon-card img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 3px;
+}
+
+.dragon-card .name {
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.dragon-card .rank {
+    font-size: 11px;
+    color: #fbbf24;
+}
+
+/* Voie des Dragons & Coffre */
+#voie-screen, #coffre-screen {
+    display: none;
+    width: 100%;
+    height: 100dvh;
+    background-color: var(--bg-dark);
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+}
+
+.voie-scroll {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    width: 100%;
+    padding: 12px 4px;
+    align-items: stretch;
+}
+
+.voie-card {
+    min-width: 190px;
+    background-color: var(--surface);
+    border: 2px solid #4b5563;
+    padding: 14px;
+    border-radius: 15px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.coffre-box {
+    font-size: 26px;
+    font-weight: bold;
+    margin: 30px;
+    text-align: center;
+    background: var(--surface);
+    padding: 24px 36px;
+    border-radius: 18px;
+    border: 3px solid #fbbf24;
+}
+
+/* HUD & Contrôles Combat */
+#combat-hud {
+    display: none;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 14px 18px;
+    width: 100%;
+}
+
+.hp-bar-container {
+    width: 34%;
+    background-color: #374151;
+    padding: 4px;
+    border-radius: 10px;
+    border: 2px solid #fff;
+}
+
+.hud-label {
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.hud-label.right {
+    text-align: right;
+}
+
+.hp-bar {
+    height: 20px;
+    background-color: #22c55e;
+    width: 100%;
+    border-radius: 6px;
+    transition: width 0.15s;
+}
+
+.hp-bar.rival {
+    background-color: #ef4444;
+}
+
+.match-status-pill {
+    font-size: 20px;
+    font-weight: 900;
+    background: rgba(17, 24, 39, 0.85);
+    border: 2px solid #fbbf24;
+    padding: 6px 16px;
+    border-radius: 12px;
+}
+
+.combat-controls {
+    display: none;
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.joystick-base {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.12);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.joystick-stick {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(251, 191, 36, 0.85);
+    border: 2px solid #fff;
+    pointer-events: none;
+}
+
+.action-btns {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-action {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #fff;
+    text-shadow: 1px 1px 2px #000;
+}
+
+#btn-tirer { background-color: #ef4444; }
+#btn-pouvoir { background-color: #8b5cf6; }
+#btn-voler { background-color: #06b6d4; }
+
+.screen-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 20px;
+    text-align: center;
+}
+
+.modal-card {
+    background-color: var(--surface);
+    border: 3px solid #fbbf24;
+    border-radius: 18px;
+    padding: 24px;
+    max-width: 440px;
+    width: 100%;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}

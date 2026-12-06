@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dragon Kingdom : Cycles de Pyrrhia</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="ui-layer">
+        <!-- ÉCRAN D'ACCUEIL -->
+        <div id="home-screen" class="interactive">
+            <div class="home-left">
+                <button class="menu-btn" onclick="showScreen('voie-screen')"><span>❓ Voie des Dragons</span></button>
+                <button class="menu-btn" onclick="OpenChest()"><span>🎁 Coffre (<span id="chest-count">0</span>)</span></button>
+                <div class="stat-pill" id="currency-display">Crédits : 1000</div>
+                <div class="stat-pill" id="global-rank-display">Rang Général : Bronze (1500)</div>
+                <button class="menu-btn btn-danger-small" onclick="OpenResetModal()"><span>🔄 Recommencer le jeu</span></button>
+            </div>
+            <div class="home-center">
+                <div class="dragon-circle" onclick="showScreen('dragons-screen')">
+                    <img id="active-dragon-img" src="" alt="Dragon Actif">
+                </div>
+                <div class="dragon-info-tag">
+                    <h2 id="active-dragon-name">Sunny</h2>
+                    <p id="active-dragon-rank">Rang : Bronze (100 Elo)</p>
+                    <p id="active-dragon-power" class="power-label">Pouvoir : Soleil du Désert</p>
+                </div>
+            </div>
+            <div class="home-right">
+                <button class="menu-btn" onclick="showScreen('dragons-screen')"><span>🐉 DRAGON</span></button>
+                <button class="btn-main" onclick="StartCombat()">JOUER</button>
+            </div>
+        </div>
+
+        <!-- VUE D'ENSEMBLE DES DRAGONS (100dvh fixe) -->
+        <div id="dragons-screen" class="interactive">
+            <div class="screen-header">
+                <h2>Les 15 Dragons (Triés par Elo)</h2>
+                <span id="dragons-global-rank" class="stat-pill">Rang Général : Bronze</span>
+                <button class="menu-btn" onclick="showScreen('home-screen')">Retour</button>
+            </div>
+            <div class="dragons-grid" id="dragon-grid-container"></div>
+        </div>
+
+        <!-- VOIE DES DRAGONS -->
+        <div id="voie-screen" class="interactive">
+            <div class="screen-header">
+                <h2>Voie des Dragons (5000 Crédits)</h2>
+                <span id="voie-credits" class="stat-pill">Crédits : 1000</span>
+                <button class="menu-btn" onclick="showScreen('home-screen')">Retour</button>
+            </div>
+            <div id="voie-list" class="voie-scroll"></div>
+        </div>
+
+        <!-- COFFRE DE VICTOIRE -->
+        <div id="coffre-screen" class="interactive">
+            <h2 id="coffre-title">Boîte de Victoire</h2>
+            <div id="coffre-result" class="coffre-box"></div>
+            <button class="btn-main" onclick="showScreen('home-screen')">Continuer</button>
+        </div>
+
+        <!-- HUD COMBAT -->
+        <div id="combat-hud">
+            <div class="hp-bar-container">
+                <div class="hud-label" id="player-hud-name">VOUS</div>
+                <div class="hp-bar" id="player-hp"></div>
+            </div>
+            <div class="match-status-pill" id="match-timer">DUEL</div>
+            <div class="hp-bar-container">
+                <div class="hud-label right" id="rival-hud-name">RIVAL</div>
+                <div class="hp-bar rival" id="rival-hp"></div>
+            </div>
+        </div>
+
+        <!-- CONTRÔLES COMBAT -->
+        <div class="combat-controls interactive" id="combat-controls">
+            <div class="joystick-base" id="joystick">
+                <div class="joystick-stick" id="joystick-stick"></div>
+            </div>
+            <div class="action-btns">
+                <button class="btn-action" id="btn-voler" onclick="ToggleFly()">VOLER</button>
+                <button class="btn-action" id="btn-pouvoir" onclick="TriggerAbility()">POUVOIR</button>
+                <button class="btn-action" id="btn-tirer" onclick="FireWeapon()">TIRER</button>
+            </div>
+        </div>
+
+        <!-- ÉCRAN FIN DE DUEL -->
+        <div id="match-end-screen" class="screen-overlay interactive">
+            <h1 id="end-status-text">VICTOIRE !</h1>
+            <p id="end-reward-text">+100 Elo</p>
+            <button class="btn-main" onclick="ReturnToHome()">Accueil</button>
+        </div>
+
+        <!-- MODALE CONFIRMATION REMISE À ZÉRO -->
+        <div id="reset-modal" class="screen-overlay interactive">
+            <div class="modal-card">
+                <h2>Recommencer le jeu ?</h2>
+                <p>Toute votre progression (Crédits, Elo, dragons débloqués et boîtes de victoire) sera réinitialisée.</p>
+                <div class="modal-actions">
+                    <button class="menu-btn" onclick="CloseResetModal()">Annuler</button>
+                    <button class="btn-main btn-danger" onclick="ConfirmResetGame()">Confirmer la remise à zéro</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
