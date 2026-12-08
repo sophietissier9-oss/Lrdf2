@@ -1,115 +1,199 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Dragon Kingdom : Cycles de Pyrrhia</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dragon Kingdom - Arène des Royaumes</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div id="app">
+    <!-- ÉCRAN D'ACCUEIL -->
+    <section id="home-screen" class="screen active">
+      <header class="top-bar">
+        <div class="stat-pill elo-pill">
+          <span class="pill-icon">🏆</span>
+          <div class="pill-info">
+            <span class="pill-label" id="rank-name">Bronze</span>
+            <span class="pill-value"><span id="elo-val">0</span> Elo</span>
+          </div>
+        </div>
+        <div class="stat-pill credits-pill">
+          <span class="pill-icon">💎</span>
+          <div class="pill-info">
+            <span class="pill-label">Crédits</span>
+            <span class="pill-value" id="credits-val">1000</span>
+          </div>
+        </div>
+        <div class="stat-pill boxes-pill" id="btn-open-boxes-top">
+          <span class="pill-icon">🎁</span>
+          <div class="pill-info">
+            <span class="pill-label">Boîtes</span>
+            <span class="pill-value" id="boxes-val">0</span>
+          </div>
+        </div>
+      </header>
 
-<div id="game-container">
-    <canvas id="gameCanvas"></canvas>
-
-    <div class="ui-layer">
-        <!-- ÉCRAN D'ACCUEIL -->
-        <div id="home-screen" class="interactive">
-            <div class="home-left">
-                <button class="menu-btn" onclick="showScreen('voie-screen')"><span>❓ Voie des Dragons</span></button>
-                <button class="menu-btn" onclick="OpenChest()"><span>🎁 Coffre (<span id="chest-count">0</span>)</span></button>
-                <div class="stat-pill" id="currency-display">Crédits : 1000</div>
-                <div class="stat-pill" id="global-rank-display">Rang Général : Bronze (1500)</div>
-                <button class="menu-btn btn-danger-small" onclick="OpenResetModal()"><span>🔄 Recommencer le jeu</span></button>
-            </div>
-            <div class="home-center">
-                <div class="dragon-circle" onclick="showScreen('dragons-screen')">
-                    <img id="active-dragon-img" src="" alt="Dragon Actif">
-                </div>
-                <div class="dragon-info-tag">
-                    <h2 id="active-dragon-name">Sunny</h2>
-                    <p id="active-dragon-rank">Rang : Bronze (100 Elo)</p>
-                    <p id="active-dragon-power" class="power-label">Pouvoir : Soleil du Désert</p>
-                </div>
-            </div>
-            <div class="home-right">
-                <button class="menu-btn" onclick="showScreen('dragons-screen')"><span>🐉 DRAGON</span></button>
-                <button class="btn-main" onclick="StartCombat()">JOUER</button>
-            </div>
+      <main class="home-center">
+        <div class="title-banner">
+          <span class="subtitle">LES ROYAUMES DU FEU</span>
+          <h1>DRAGON KINGDOM</h1>
         </div>
 
-        <!-- VUE D'ENSEMBLE DES DRAGONS (100dvh fixe) -->
-        <div id="dragons-screen" class="interactive">
-            <div class="screen-header">
-                <h2>Les 15 Dragons (Triés par Elo)</h2>
-                <span id="dragons-global-rank" class="stat-pill">Rang Général : Bronze</span>
-                <button class="menu-btn" onclick="showScreen('home-screen')">Retour</button>
-            </div>
-            <div class="dragons-grid" id="dragon-grid-container"></div>
+        <div class="dragon-showcase-card" id="dragon-card">
+          <div class="dragon-rarity" id="selected-dragon-tribe">Aile de Sable / Nuit</div>
+          <canvas id="preview-canvas" width="180" height="140"></canvas>
+          <div class="dragon-details">
+            <h2 id="selected-dragon-name">SUNNY</h2>
+            <p id="selected-dragon-power">Pouvoir : Éclat Solaire (Soin & Onde)</p>
+          </div>
+          <div class="dragon-stats-mini">
+            <span>❤️ <b id="stat-hp">1000</b></span>
+            <span>⚔️ <b id="stat-atk">140</b></span>
+            <span>⚡ <b id="stat-spd">Rapide</b></span>
+          </div>
         </div>
 
-        <!-- VOIE DES DRAGONS -->
-        <div id="voie-screen" class="interactive">
-            <div class="screen-header">
-                <h2>Voie des Dragons (5000 Crédits)</h2>
-                <span id="voie-credits" class="stat-pill">Crédits : 1000</span>
-                <button class="menu-btn" onclick="showScreen('home-screen')">Retour</button>
-            </div>
-            <div id="voie-list" class="voie-scroll"></div>
-        </div>
+        <div class="action-dock">
+          <button id="btn-play" class="btn-primary-play">
+            <span class="play-title">JOUER</span>
+            <span class="play-sub">Combat d'Arène 1v1</span>
+          </button>
 
-        <!-- COFFRE DE VICTOIRE -->
-        <div id="coffre-screen" class="interactive">
-            <h2 id="coffre-title">Boîte de Victoire</h2>
-            <div id="coffre-result" class="coffre-box"></div>
-            <button class="btn-main" onclick="showScreen('home-screen')">Continuer</button>
+          <div class="secondary-buttons">
+            <button id="btn-road" class="btn-nav">
+              <span>🐉</span> Voie des Dragons
+            </button>
+            <button id="btn-boxes" class="btn-nav">
+              <span>🎁</span> Coffres (<span id="boxes-btn-count">0</span>)
+            </button>
+            <button id="btn-settings" class="btn-nav btn-icon-only" title="Options">
+              ⚙️
+            </button>
+          </div>
         </div>
+      </main>
+    </section>
 
-        <!-- HUD COMBAT -->
-        <div id="combat-hud">
-            <div class="hp-bar-container">
-                <div class="hud-label" id="player-hud-name">VOUS</div>
-                <div class="hp-bar" id="player-hp"></div>
-            </div>
-            <div class="match-status-pill" id="match-timer">DUEL</div>
-            <div class="hp-bar-container">
-                <div class="hud-label right" id="rival-hud-name">RIVAL</div>
-                <div class="hp-bar rival" id="rival-hp"></div>
-            </div>
+    <!-- MODALE VOIE DES DRAGONS -->
+    <div id="modal-road" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>🐉 Voie des Dragons</h3>
+          <button class="btn-close" data-close="modal-road">✕</button>
         </div>
-
-        <!-- CONTRÔLES COMBAT -->
-        <div class="combat-controls interactive" id="combat-controls">
-            <div class="joystick-base" id="joystick">
-                <div class="joystick-stick" id="joystick-stick"></div>
-            </div>
-            <div class="action-btns">
-                <button class="btn-action" id="btn-voler" onclick="ToggleFly()">VOLER</button>
-                <button class="btn-action" id="btn-pouvoir" onclick="TriggerAbility()">POUVOIR</button>
-                <button class="btn-action" id="btn-tirer" onclick="FireWeapon()">TIRER</button>
-            </div>
-        </div>
-
-        <!-- ÉCRAN FIN DE DUEL -->
-        <div id="match-end-screen" class="screen-overlay interactive">
-            <h1 id="end-status-text">VICTOIRE !</h1>
-            <p id="end-reward-text">+100 Elo</p>
-            <button class="btn-main" onclick="ReturnToHome()">Accueil</button>
-        </div>
-
-        <!-- MODALE CONFIRMATION REMISE À ZÉRO -->
-        <div id="reset-modal" class="screen-overlay interactive">
-            <div class="modal-card">
-                <h2>Recommencer le jeu ?</h2>
-                <p>Toute votre progression (Crédits, Elo, dragons débloqués et boîtes de victoire) sera réinitialisée.</p>
-                <div class="modal-actions">
-                    <button class="menu-btn" onclick="CloseResetModal()">Annuler</button>
-                    <button class="btn-main btn-danger" onclick="ConfirmResetGame()">Confirmer la remise à zéro</button>
-                </div>
-            </div>
-        </div>
+        <p class="modal-desc">Sélectionne ton dragon ou débloque de nouveaux champions (5 000 Crédits).</p>
+        <div id="dragon-list" class="dragon-grid"></div>
+      </div>
     </div>
-</div>
 
-<script src="game.js"></script>
+    <!-- MODALE COFFRES -->
+    <div id="modal-boxes" class="modal hidden">
+      <div class="modal-card center-modal">
+        <div class="modal-header">
+          <h3>🎁 Boîtes de Victoire</h3>
+          <button class="btn-close" data-close="modal-boxes">✕</button>
+        </div>
+        <div class="chest-stage">
+          <div id="chest-visual" class="chest-icon">🧰</div>
+          <p id="chest-status">Gagne des combats d'arène pour obtenir des Boîtes de Victoire !</p>
+          <div id="chest-reward" class="reward-banner hidden"></div>
+        </div>
+        <button id="btn-claim-box" class="btn-action">Ouvrir une Boîte</button>
+      </div>
+    </div>
+
+    <!-- MODALE OPTIONS / RÉINITIALISATION -->
+    <div id="modal-settings" class="modal hidden">
+      <div class="modal-card center-modal">
+        <div class="modal-header">
+          <h3>⚙️ Paramètres</h3>
+          <button class="btn-close" data-close="modal-settings">✕</button>
+        </div>
+        <p class="modal-desc">Ta progression est sauvegardée automatiquement sur cet appareil.</p>
+        <div id="reset-step-1">
+          <button id="btn-ask-reset" class="btn-danger">Recommencer le jeu</button>
+        </div>
+        <div id="reset-step-2" class="hidden confirm-box">
+          <p class="warn-text">⚠️ Tout ton Elo, tes Crédits et tes Dragons débloqués seront effacés. Es-tu sûr(e) ?</p>
+          <div class="confirm-actions">
+            <button id="btn-confirm-reset" class="btn-danger">Oui, tout effacer</button>
+            <button id="btn-cancel-reset" class="btn-nav">Annuler</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN DE COMBAT -->
+    <section id="battle-screen" class="screen">
+      <div class="battle-hud">
+        <div class="hud-fighter player-hud">
+          <span class="fighter-name" id="hud-p-name">SUNNY</span>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar-fill player-fill" id="hud-p-hp"></div>
+          </div>
+          <span class="hp-text" id="hud-p-hp-text">1000/1000</span>
+        </div>
+
+        <div class="hud-center-badge">
+          <span id="battle-timer">DUEL</span>
+          <button id="btn-quit-battle" class="btn-quit">Quitter</button>
+        </div>
+
+        <div class="hud-fighter enemy-hud">
+          <span class="fighter-name" id="hud-e-name">TSUNAMI</span>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar-fill enemy-fill" id="hud-e-hp"></div>
+          </div>
+          <span class="hp-text" id="hud-e-hp-text">1150/1150</span>
+        </div>
+      </div>
+
+      <div class="arena-wrapper">
+        <canvas id="game-canvas" width="680" height="390"></canvas>
+        <div id="arena-banner" class="arena-banner hidden">PRÊTS !</div>
+      </div>
+
+      <div class="touch-controls">
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base">
+            <div id="joystick-stick" class="joystick-stick"></div>
+          </div>
+        </div>
+
+        <div class="skill-buttons">
+          <button id="btn-fly" class="skill-btn fly-btn">
+            <span class="skill-icon">🪽</span>
+            <span class="skill-label">VOLER</span>
+            <span class="cooldown-overlay" id="cd-fly"></span>
+          </button>
+          <button id="btn-power" class="skill-btn power-btn">
+            <span class="skill-icon">✨</span>
+            <span class="skill-label">POUVOIR</span>
+            <span class="cooldown-overlay" id="cd-power"></span>
+          </button>
+          <button id="btn-shoot" class="skill-btn shoot-btn">
+            <span class="skill-icon">🔥</span>
+            <span class="skill-label">TIRER</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉCRAN DE FIN DE COMBAT -->
+    <div id="modal-result" class="modal hidden">
+      <div class="modal-card center-modal result-card">
+        <h2 id="result-title">VICTOIRE !</h2>
+        <p id="result-subtitle">Tu as dominé l'arène des royaumes.</p>
+        <div class="result-rewards">
+          <div class="reward-chip" id="res-elo">+100 Elo</div>
+          <div class="reward-chip" id="res-box">+1 Boîte de Victoire</div>
+        </div>
+        <button id="btn-back-home" class="btn-primary-play compact-play">Continuer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
 </body>
 </html>
